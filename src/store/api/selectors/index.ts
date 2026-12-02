@@ -20,6 +20,7 @@ export { makeSelectInvitedOrJoinedRoomMembers } from './selectInvitedOrJoinedRoo
 export { makeSelectInvites } from './selectInvites';
 export type { InviteEntry } from './selectInvites';
 export {
+  getModifiedTimestamp,
   makeSelectWhiteboard,
   makeSelectWhiteboards,
 } from './selectWhiteboards';
