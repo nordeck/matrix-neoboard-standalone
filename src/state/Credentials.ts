@@ -67,6 +67,11 @@ export class Credentials {
     this.storeMatrixCredentials();
   }
 
+  public deleteMatrixCredentials(): void {
+    this.matrixCredentials = null;
+    this.removeMatrixCredentials();
+  }
+
   /**
    * Update the access and refresh token.
    *
@@ -98,5 +103,9 @@ export class Credentials {
       matrixCredentialsStorageKey,
       JSON.stringify(this.matrixCredentials),
     );
+  }
+
+  private removeMatrixCredentials(): void {
+    localStorage.removeItem(matrixCredentialsStorageKey);
   }
 }

@@ -172,4 +172,23 @@ describe('<BoardViewWrapper />', () => {
       await screen.findByText(/You have been invited to the following board/),
     ).toBeInTheDocument();
   });
+
+  it('should render board get access if room summary join_rule is knock', async () => {
+    standaloneClient.getRoomSummary.mockResolvedValue({
+      join_rule: 'knock',
+      membership: 'knock',
+      name: 'Test Board',
+    });
+
+    render(<BoardViewWrapper />, { wrapper: Wrapper });
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Request access to the board:',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Test Board' }),
+    ).toBeInTheDocument();
+  });
 });

@@ -23,7 +23,8 @@ can either be set via an environment variable or the `.env`-file.
 | `REACT_APP_HOMESERVER`                  | If set, it uses this homeserver instead of showing an input field on the login screen. Either a domain name or homeserver URL.                                                                 | `example.com` or `https://example.com`     |
 | `REACT_APP_SKIP_LOGIN`                  | If set to `true` and `REACT_APP_HOMESERVER` is set, then the application skips welcome/login screens and starts SSO immediately. It is not set by default.                                     | `true`                                     |
 | `REACT_APP_SKIP_USER_LOGIN`             | If set to `true` and `REACT_APP_SKIP_LOGIN` is not set or `false`, then the application skips server name input to start user login. It is not set by default.                                 | `true`                                     |
-| `REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN` | If set to `true` and `REACT_APP_SKIP_LOGIN` is not set or `false`, then the application skips restricted guests login. It is not set by default. Defaults to `true`,                           | `true`                                     |
+| `REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN` | If set to `true` and `REACT_APP_SKIP_LOGIN` is not set or `false`, then the application skips restricted guests login. Defaults to `true`,                                                     | `true`                                     |
+| `REACT_APP_BOT_USER_ID`                 | The user id of the bot that is invited when a board with access `anyone` (`join_rule`: `knock`) is created. It is not set by default.                                                          | `bot@example.com`                          |
 | `REACT_APP_LOGOUT_REDIRECT_URL`         | If set, the application redirects the user to the specified URL after logout.                                                                                                                  | `https://id.example.com/logout`            |
 | `REACT_APP_PRODUCT_NAME`                | The name of the product to be displayed.                                                                                                                                                       | `NeoBoard`                                 |
 | `REACT_APP_APPEARANCE`                  | An appearance to be shown. Either `neoboard` or `opendesk`.                                                                                                                                    | `neoboard`                                 |
@@ -77,12 +78,13 @@ When enabled, the login screen shows a "Join as guest" form.
 
 #### How it works
 
-1. User opens a board link.
-2. The guest enters a display name and clicks "Join as guest".
-3. The application registers a guest account on the configured homeserver.
-4. The guest knocks on the board's Matrix room.
-5. A knock request is accepted. Currently no UI to accept knock requests. Assume to use a bot or Element Web UI to accept knocks.
-6. The guest is logged in and can collaborate on the board.
+1. User creates a board with access `anyone` (a room with `join_rule`: `knock`).
+2. Shares a link with a guest or a user with existing account.
+3. The guest opens a link and enters a display name and clicks "Join as guest".
+4. The application registers a guest account on the configured homeserver.
+5. The guest knocks on the board's Matrix room.
+6. A knock request is accepted via the bot.
+7. The guest is logged in and can collaborate on the board.
 
 #### Configuration examples
 
@@ -99,6 +101,12 @@ Show only guest login (hide user login):
 REACT_APP_HOMESERVER=matrix.example.com
 REACT_APP_SKIP_USER_LOGIN=true
 REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN=false
+```
+
+The bot configuration:
+
+```env
+REACT_APP_BOT_USER_ID=bot@example.com
 ```
 
 ### Content Security Policy

@@ -17,7 +17,8 @@
  */
 
 import isEqual from 'lodash/isEqual';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useAsync } from 'react-use';
 import { useLoggedIn } from '../../state';
 import {
   makeSelectInvites,
@@ -25,6 +26,7 @@ import {
   useAppSelector,
 } from '../../store';
 import { useOpenedRoomId } from '../RoomIdProvider';
+import { BoardGetAccess } from './BoardGetAccess';
 import { BoardInvite } from './BoardInvite';
 import { BoardNoAccess } from './BoardNoAccess';
 import { BoardNotFound } from './BoardNotFound';
@@ -32,12 +34,16 @@ import { BoardView } from './BoardView';
 import { getDeclinedRooms } from './declinedRoom';
 
 export const BoardViewWrapper = () => {
-  const { userId } = useLoggedIn();
+  const { standaloneClient, userId } = useLoggedIn();
   const roomId = useOpenedRoomId();
   const selectInvites = useMemo(() => makeSelectInvites(userId), [userId]);
   const selectWhiteboard = useMemo(
     () => makeSelectWhiteboard(roomId),
     [roomId],
+  );
+  const { value: roomSummary, loading: roomSummaryIsLoading } = useAsync(
+    async () => standaloneClient.getRoomSummary(roomId),
+    [standaloneClient, roomId],
   );
   const invite = useAppSelector(
     (state) => selectInvites(state)?.find((entry) => entry.roomId === roomId),
@@ -51,8 +57,17 @@ export const BoardViewWrapper = () => {
     () => getDeclinedRooms(userId).includes(roomId),
     [userId, roomId],
   );
+  const [roomKnocked, setRoomKnocked] = useState<boolean>();
 
-  if (invite) {
+  const handleOnKnockRoom = useCallback(() => {
+    setRoomKnocked(true);
+  }, []);
+
+  if (roomSummaryIsLoading) {
+    return null;
+  }
+
+  if (invite && !roomKnocked) {
     return <BoardInvite invite={invite} />;
   }
 
@@ -62,6 +77,17 @@ export const BoardViewWrapper = () => {
 
   if (declined) {
     return <BoardNoAccess />;
+  }
+
+  if (roomSummary?.join_rule === 'knock') {
+    const { name } = roomSummary;
+    return (
+      <BoardGetAccess
+        roomId={roomId}
+        roomName={name}
+        onKnockRoom={handleOnKnockRoom}
+      />
+    );
   }
 
   return <BoardNotFound />;

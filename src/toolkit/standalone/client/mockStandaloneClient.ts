@@ -25,9 +25,12 @@ export type MockedStandaloneClient = Mocked<StandaloneClient>;
 export function mockStandaloneClient(): MockedStandaloneClient {
   return {
     invite: vi.fn(),
+    kick: vi.fn(),
     searchUsers: vi.fn().mockResolvedValue([]),
+    getRoomSummary: vi.fn().mockResolvedValue([]),
     createRoom: vi.fn(),
     joinRoom: vi.fn(),
+    knockRoom: vi.fn(),
     leaveRoom: vi.fn(),
     closeRoom: vi.fn(),
     eventsObservable: vi.fn().mockReturnValue(new Observable()),

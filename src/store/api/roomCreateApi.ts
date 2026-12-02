@@ -91,7 +91,9 @@ export const roomCreateApi = neoboardBaseApi.injectEndpoints({
 
 const getRoomCreateEventsSelectors =
   roomCreateApi.endpoints.getAllRoomCreateEvents.select();
-export const { selectEntities: selectAllRoomCreateEventEntities } =
-  roomCreateEventEntityAdapter.getSelectors((rootState: RootState) => {
-    return getRoomCreateEventsSelectors(rootState).data ?? adapterInitialState;
-  });
+export const {
+  selectById: selectRoomCreateEventByRoomId,
+  selectEntities: selectAllRoomCreateEventEntities,
+} = roomCreateEventEntityAdapter.getSelectors((rootState: RootState) => {
+  return getRoomCreateEventsSelectors(rootState).data ?? adapterInitialState;
+});

@@ -121,6 +121,7 @@ export function GuestLogin({
           },
         );
       } catch (error) {
+        application.getCredentials().deleteMatrixCredentials();
         console.error('Join as guest failed', error);
         setGuestMessage(
           t(

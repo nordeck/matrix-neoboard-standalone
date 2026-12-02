@@ -23,11 +23,15 @@ import {
   hasStateEventPower,
 } from '@matrix-widget-toolkit/api';
 import { STATE_EVENT_ROOM_NAME } from '@nordeck/matrix-neoboard-react-sdk';
-import { STATE_EVENT_TOMBSTONE } from '../../model';
+import {
+  STATE_EVENT_ROOM_JOIN_RULES,
+  STATE_EVENT_TOMBSTONE,
+} from '../../model';
 
 export type WhiteboardPermissions = {
   canChangeName: boolean;
   canSendTombstone: boolean;
+  canChangeAccess: boolean;
 };
 
 export function calculateWhiteboardPermissions(
@@ -38,6 +42,7 @@ export function calculateWhiteboardPermissions(
   const result: WhiteboardPermissions = {
     canChangeName: false,
     canSendTombstone: false,
+    canChangeAccess: false,
   };
 
   if (powerLevels?.content) {
@@ -52,6 +57,12 @@ export function calculateWhiteboardPermissions(
       roomCreateEvent,
       userId,
       STATE_EVENT_TOMBSTONE,
+    );
+    result.canChangeAccess = hasStateEventPower(
+      powerLevels.content,
+      roomCreateEvent,
+      userId,
+      STATE_EVENT_ROOM_JOIN_RULES,
     );
   }
 

@@ -21,8 +21,7 @@ import { LoginWrapper } from './styles';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isSkipGuestLogin } from '../../lib/isSkipGuestLogin.ts';
-import { isSkipUserLogin } from '../../lib/isSkipUserLogin.ts';
+import { isSkipGuestLogin, isSkipUserLogin } from '../../lib';
 import { getRedirectPath } from '../../redirectPath';
 import { GuestLogin } from './GuestLogin.tsx';
 import { UserLogin } from './UserLogin.tsx';

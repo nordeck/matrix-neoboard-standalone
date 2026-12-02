@@ -44,8 +44,8 @@ import {
 } from '../../toolkit/standalone/client/mockStandaloneClient';
 import { GuestLogin } from './GuestLogin';
 
+import { mockRoomMember } from '@nordeck/matrix-neoboard-react-sdk/src/lib/testUtils/matrixTestUtils';
 import type { FetchMock } from 'vitest-fetch-mock';
-import { mockRoomMember } from '../../../../matrix-neoboard/packages/react-sdk/src/lib/testUtils/matrixTestUtils';
 import { MatrixCredentials } from '../../auth';
 const fetch = global.fetch as FetchMock;
 
@@ -293,7 +293,13 @@ describe('<GuestLogin />', () => {
   });
 
   it('should show an error message if guest registration fails', async () => {
-    fetch.mockResponse(() => ({ status: 403, body: '' }));
+    fetch.mockResponse((req) => {
+      if (req.url === registerGuestUrl) {
+        return { status: 403, body: '' };
+      }
+
+      return '';
+    });
 
     render(<GuestLogin roomId={roomId} />, {
       wrapper: Wrapper,
@@ -332,6 +338,7 @@ describe('<GuestLogin />', () => {
       await screen.findByText('Failed to join as guest. Please try again.'),
     ).toBeInTheDocument();
     expect(clientMock.joinRoom).not.toHaveBeenCalled();
+    expect(application.getCredentials().getMatrixCredentials()).toBeNull();
   });
 });
 

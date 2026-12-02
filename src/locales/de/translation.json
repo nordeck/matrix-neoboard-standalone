@@ -7,8 +7,26 @@
       "title": "Version"
     }
   },
+  "accessTypeSelect": {
+    "anyone": {
+      "description": "",
+      "text": ""
+    },
+    "label": "",
+    "private": {
+      "description": "",
+      "text": ""
+    }
+  },
   "app": {
     "cancel": "Abbrechen"
+  },
+  "boardGetAccess": {
+    "getAccess": "",
+    "getAccessFailed": "",
+    "getAccessFailed_joinFail": "",
+    "getAccessFailed_knockFail": "",
+    "title": ""
   },
   "boardInvite": {
     "invitedBy": "Eingeladen von",

@@ -15,4 +15,15 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
+export {
+  powerLevelsApi,
+  selectRoomPowerLevelsEventByRoomId,
+} from './PowerLevelsApi';
+export { roomCreateApi, selectRoomCreateEventByRoomId } from './roomCreateApi';
+export { roomJoinRulesApi, selectRoomJoinRulesById } from './roomJoinRulesApi';
+export { roomMemberApi } from './roomMemberApi';
+export { roomNameApi } from './roomNameApi';
 export * from './selectors';
+export { usePowerLevels } from './usePowerLevels';
+export { whiteboardApi } from './whiteboardApi';
+export { whiteboardSessionsApi } from './whiteboardSessionsApi';

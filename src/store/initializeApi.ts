@@ -17,12 +17,15 @@
  */
 
 import { QueryActionCreatorResult } from '@reduxjs/toolkit/query';
-import { powerLevelsApi } from './api/PowerLevelsApi';
-import { roomCreateApi } from './api/roomCreateApi';
-import { roomMemberApi } from './api/roomMemberApi';
-import { roomNameApi } from './api/roomNameApi';
-import { whiteboardApi } from './api/whiteboardApi';
-import { whiteboardSessionsApi } from './api/whiteboardSessionsApi';
+import {
+  powerLevelsApi,
+  roomCreateApi,
+  roomJoinRulesApi,
+  roomMemberApi,
+  roomNameApi,
+  whiteboardApi,
+  whiteboardSessionsApi,
+} from './api';
 import { AppDispatch } from './store';
 
 export async function initializeApi(dispatch: AppDispatch): Promise<void> {
@@ -42,6 +45,9 @@ export async function initializeApi(dispatch: AppDispatch): Promise<void> {
   );
   actions.push(
     dispatch(roomCreateApi.endpoints.getAllRoomCreateEvents.initiate()),
+  );
+  actions.push(
+    dispatch(roomJoinRulesApi.endpoints.getAllRoomJoinRulesEvents.initiate()),
   );
 
   // wait for initial load

@@ -16,5 +16,10 @@
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
 
+export {
+  STATE_EVENT_ROOM_JOIN_RULES,
+  isValidRoomJoinRulesEvent,
+} from './roomJoinRules';
+export type { AllowCondition, JoinRule, RoomJoinRules } from './roomJoinRules';
 export * from './tombstoneEvent';
 export * from './whiteboardSessionsEvent';
