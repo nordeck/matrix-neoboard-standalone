@@ -19,6 +19,7 @@
 import { styled } from '@mui/material';
 import { Suspense } from 'react';
 import ErrorBoundary from '../ErrorBoundary.tsx';
+import { AccessSelect } from './AccessSelect.tsx';
 import { InvitesMenu } from './InvitesMenu.tsx';
 import { ShareMenu } from './ShareMenu.tsx';
 import { UserMenu } from './UserMenu.tsx';
@@ -48,6 +49,7 @@ export function HeaderMenu({ roomId }: Props) {
         </ErrorBoundary>
       )}
       <InvitesMenu />
+      {roomId && <AccessSelect roomId={roomId} />}
       <UserMenu />
     </MenuWrapper>
   );

@@ -7,9 +7,26 @@
       "title": "Version"
     }
   },
+  "accessTypeSelect": {
+    "anyone": {
+      "description": "Anyone, including guests, can access",
+      "text": "Anyone"
+    },
+    "label": "Access type",
+    "private": {
+      "description": "Only invited people can join",
+      "text": "Private"
+    }
+  },
   "app": {
-    "cancel": "Cancel",
-    "ok": "OK"
+    "cancel": "Cancel"
+  },
+  "boardGetAccess": {
+    "getAccess": "Get access",
+    "getAccessFailed": "Cannot access the board",
+    "getAccessFailed_joinFail": "Cannot access the board: join failed.",
+    "getAccessFailed_knockFail": "Cannot access the board: knock failed.",
+    "title": "Request access to the board:"
   },
   "boardInvite": {
     "invitedBy": "Invited by",
@@ -93,13 +110,16 @@
   },
   "login": {
     "button": "Log In",
-    "error": {
-      "title": "Login Failed"
-    },
+    "displayName": "Display name",
+    "guestDisplayNameRequired": "Please enter a display name.",
+    "guestJoinFailed": "Failed to join as guest. Please try again.",
+    "guestRegistrationFailed": "Guest registration failed. Please try again.",
     "homeserver": {
       "label": "Homeserver",
       "placeholder": "e.g. matrix.org"
     },
+    "joinAsGuest": "Join as guest",
+    "joiningAsGuest": "Joining…",
     "lead": "NeoBoard is a whiteboard app suited for creative presentations, detailed diagrams and conducting productive meetings.",
     "subtitle": "Visual Collaboration for Teams",
     "title": "NeoBoard"

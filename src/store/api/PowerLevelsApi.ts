@@ -92,7 +92,9 @@ export const { useGetAllPowerLevelsEventsQuery } = powerLevelsApi;
 
 const getPowerLevelsEventsSelectors =
   powerLevelsApi.endpoints.getAllPowerLevelsEvents.select();
-export const { selectEntities: selectAllPowerLevelsEventEntities } =
-  powerLevelsEventEntityAdapter.getSelectors((rootState: RootState) => {
-    return getPowerLevelsEventsSelectors(rootState).data ?? adapterInitialState;
-  });
+export const {
+  selectById: selectRoomPowerLevelsEventByRoomId,
+  selectEntities: selectAllPowerLevelsEventEntities,
+} = powerLevelsEventEntityAdapter.getSelectors((rootState: RootState) => {
+  return getPowerLevelsEventsSelectors(rootState).data ?? adapterInitialState;
+});

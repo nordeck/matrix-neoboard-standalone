@@ -17,6 +17,7 @@
  */
 
 import {
+  MembershipState,
   PowerLevelsStateEvent,
   RoomEvent,
   StateEvent,
@@ -24,9 +25,16 @@ import {
   ToDeviceMessageEvent,
   WidgetApi,
 } from '@matrix-widget-toolkit/api';
-import { ICreateRoomOpts, IJoinRoomOpts, Room } from 'matrix-js-sdk';
+import {
+  ICreateRoomOpts,
+  IJoinRoomOpts,
+  KnockRoomOpts,
+  Room,
+} from 'matrix-js-sdk';
 import { Symbols, UpdateDelayedEventAction } from 'matrix-widget-api';
 import { Observable } from 'rxjs';
+import { JoinRule } from '../../../model';
+
 /**
  * User Data of a matrix user.
  */
@@ -34,6 +42,14 @@ export type IUser = {
   user_id: string;
   display_name?: string;
   avatar_url?: string;
+};
+
+type SummaryJoinRule = JoinRule | 'private';
+
+export type IRoomSummary = {
+  join_rule?: SummaryJoinRule;
+  membership: MembershipState;
+  name?: string;
 };
 
 /**
@@ -67,12 +83,23 @@ export type StandaloneClient = Pick<
   invite(roomId: string, userId: string): Promise<void>;
 
   /**
+   * Kick a user from the room.
+   *
+   * @param roomId - The room id to invite the user to.
+   * @param userId - The user id to invite.
+   * @param reason - The reason.
+   */
+  kick(roomId: string, userId: string, reason?: string): Promise<void>;
+
+  /**
    * Search for users in the user directory.
    *
    * @param searchTerm - The search term to search for.
    * @param limit - The maximum number of users to return.
    */
   searchUsers(searchTerm: string, limit?: number): Promise<IUser[]>;
+
+  getRoomSummary(roomIdOrAlias: string, via?: string[]): Promise<IRoomSummary>;
 
   /**
    * Creates a new room
@@ -86,6 +113,11 @@ export type StandaloneClient = Pick<
    * @param options - Options to create a room
    */
   joinRoom(roomId: string, options?: IJoinRoomOpts): Promise<Room>;
+
+  knockRoom(
+    roomId: string,
+    options?: KnockRoomOpts,
+  ): Promise<{ room_id: string }>;
 
   /**
    * Leave a room
