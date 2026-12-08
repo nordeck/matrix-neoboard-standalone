@@ -26,8 +26,13 @@ import { UserMenu } from './UserMenu.tsx';
 const MenuWrapper = styled('div')({
   display: 'flex',
   flex: '1 1 0',
-  gap: '8px',
   justifyContent: 'flex-end',
+});
+
+// Wraps only the menu icons, so the guided tour highlights just them
+const GuidedTourWrapper = styled('div')({
+  display: 'flex',
+  gap: '8px',
   '& > *': {
     flexShrink: 0,
   },
@@ -40,15 +45,17 @@ type Props = {
 export function HeaderMenu({ roomId }: Props) {
   return (
     <MenuWrapper>
-      {roomId && (
-        <ErrorBoundary>
-          <Suspense fallback={null}>
-            <ShareMenu roomId={roomId} />
-          </Suspense>
-        </ErrorBoundary>
-      )}
-      <InvitesMenu />
-      <UserMenu />
+      <GuidedTourWrapper data-guided-tour-target="header-menu">
+        {roomId && (
+          <ErrorBoundary>
+            <Suspense fallback={null}>
+              <ShareMenu roomId={roomId} />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+        <InvitesMenu />
+        <UserMenu />
+      </GuidedTourWrapper>
     </MenuWrapper>
   );
 }

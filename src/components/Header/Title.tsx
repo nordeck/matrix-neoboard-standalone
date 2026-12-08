@@ -116,7 +116,7 @@ export function Title({ title, roomId }: TitleProps) {
 
   return (
     <>
-      <StyledTitle>
+      <StyledTitle data-guided-tour-target="header-title">
         {roomId && canEditName ? (
           <Tooltip title={t('header.renameBoard', 'Click to rename')}>
             <EditableTitle onClick={handleOpenRenameDialog}>

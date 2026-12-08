@@ -43,14 +43,9 @@ const Root = styled('nav')(({ theme }) => ({
 
 type Props = PropsWithChildren<{
   config: BannerConfig;
-  'data-guided-tour-target'?: string;
 }>;
 
-export function Navbar({
-  config,
-  children,
-  'data-guided-tour-target': dataGuidedTourTarget,
-}: Props) {
+export function Navbar({ config, children }: Props) {
   const { t, i18n } = useTranslation();
   const [ariaExpanded, setAriaExpanded] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -100,10 +95,7 @@ export function Navbar({
   };
 
   return (
-    <Root
-      aria-label={t('navbar.label', 'Navigation bar')}
-      data-guided-tour-target={dataGuidedTourTarget}
-    >
+    <Root aria-label={t('navbar.label', 'Navigation bar')}>
       {loggedIn ? (
         navigationJson && (
           <>

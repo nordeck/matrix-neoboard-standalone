@@ -48,16 +48,6 @@ describe('Navbar', () => {
     expect(iframe).not.toBeInTheDocument();
   });
 
-  it('provides anchor for the guided tour', () => {
-    renderWithTheme(
-      <Navbar config={config} data-guided-tour-target="header" />,
-    );
-
-    expect(
-      screen.getByRole('navigation', { name: 'Navigation bar' }),
-    ).toHaveAttribute('data-guided-tour-target', 'header');
-  });
-
   it('fetches navigation JSON', async () => {
     renderWithTheme(<Navbar config={config} />);
     window.fetch = vi.fn().mockResolvedValue({

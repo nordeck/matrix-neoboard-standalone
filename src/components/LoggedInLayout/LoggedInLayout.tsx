@@ -135,7 +135,7 @@ function BannerWrapper({ children }: BannerWrapperProps) {
 
   return (
     <>
-      <Banner data-guided-tour-target="header">
+      <Banner>
         <HeaderTitle
           title={productName}
           homeIcon={appearance === 'neoboard' ? <NeoBoardIcon /> : <HomeIcon />}

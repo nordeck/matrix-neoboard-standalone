@@ -30,17 +30,8 @@ const StyledHeader = styled('nav')(({ theme }) => ({
   height: theme.offsetHeight,
 }));
 
-type HeaderProps = PropsWithChildren<{
-  'data-guided-tour-target'?: string;
-}>;
+type HeaderProps = PropsWithChildren<{}>;
 
-export function Header({
-  children,
-  'data-guided-tour-target': dataGuidedTourTarget,
-}: HeaderProps) {
-  return (
-    <StyledHeader data-guided-tour-target={dataGuidedTourTarget}>
-      {children}
-    </StyledHeader>
-  );
+export function Header({ children }: HeaderProps) {
+  return <StyledHeader>{children}</StyledHeader>;
 }
