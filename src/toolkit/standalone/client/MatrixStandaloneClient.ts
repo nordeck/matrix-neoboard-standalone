@@ -17,6 +17,7 @@
  */
 
 import {
+  MembershipState,
   PowerLevelsStateEvent,
   RoomEvent,
   StateEvent,
@@ -35,6 +36,7 @@ import {
   ITurnServer as IClientTurnServer,
   ICreateRoomOpts,
   IJoinRoomOpts,
+  KnockRoomOpts,
   MatrixClient,
   MatrixEvent,
   Room,
@@ -55,7 +57,7 @@ import {
 import { Observable, from, fromEvent, map } from 'rxjs';
 import { STATE_EVENT_TOMBSTONE } from '../../../model';
 import { MediaAsset } from './MediaAsset';
-import { IUser, StandaloneClient } from './types';
+import { IRoomSummary, IUser, StandaloneClient } from './types';
 
 /**
  * Implements a standalone client using MatrixClient from matrix-js-sdk.
@@ -88,6 +90,10 @@ export class MatrixStandaloneClient implements StandaloneClient {
     await this.matrixClient.invite(roomId, userId);
   }
 
+  async kick(roomId: string, userId: string, reason?: string): Promise<void> {
+    await this.matrixClient.kick(roomId, userId, reason);
+  }
+
   async searchUsers(searchTerm: string, limit: number = 50): Promise<IUser[]> {
     const { results } = await this.matrixClient.searchUserDirectory({
       term: searchTerm,
@@ -97,12 +103,32 @@ export class MatrixStandaloneClient implements StandaloneClient {
     return results;
   }
 
+  async getRoomSummary(
+    roomIdOrAlias: string,
+    via?: string[],
+  ): Promise<IRoomSummary> {
+    const { join_rule, membership, name } =
+      await this.matrixClient.getRoomSummary(roomIdOrAlias, via);
+    return {
+      join_rule,
+      membership: membership as MembershipState,
+      name,
+    };
+  }
+
   async createRoom(options: ICreateRoomOpts): Promise<{ room_id: string }> {
     return await this.matrixClient.createRoom(options);
   }
 
   async joinRoom(roomId: string, options?: IJoinRoomOpts): Promise<Room> {
     return await this.matrixClient.joinRoom(roomId, options);
+  }
+
+  async knockRoom(
+    roomId: string,
+    options: KnockRoomOpts,
+  ): Promise<{ room_id: string }> {
+    return await this.matrixClient.knockRoom(roomId, options);
   }
 
   async leaveRoom(roomId: string): Promise<{}> {

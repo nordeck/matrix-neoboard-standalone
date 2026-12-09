@@ -66,6 +66,15 @@ describe('Credentials', () => {
     });
   });
 
+  describe('removeMatrixCredentials', () => {
+    it('should delete matrix credentials', () => {
+      credentials.setMatrixCredentials(matrixCredentials);
+      credentials.deleteMatrixCredentials();
+      expect(credentials.getMatrixCredentials()).toBe(null);
+      expect(localStorage.getItem(matrixCredentialsStorageKey)).toBeNull();
+    });
+  });
+
   describe('setOidcCredentials', () => {
     it('should set the OIDC credentials', () => {
       credentials.setOidcCredentials(oidcCredentials);
