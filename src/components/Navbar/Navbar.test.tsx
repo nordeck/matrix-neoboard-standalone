@@ -39,7 +39,9 @@ describe('Navbar', () => {
 
   it('logs in silently', () => {
     renderWithTheme(<Navbar config={config} />);
-    const navigation = screen.getByRole('navigation');
+    const navigation = screen.getByRole('navigation', {
+      name: 'Navigation bar',
+    });
     const iframe = within(navigation).getByTitle('Silent Login');
     expect(iframe).toBeInTheDocument();
     fireEvent(window, messageEvent);

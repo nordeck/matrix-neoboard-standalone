@@ -95,7 +95,7 @@ export function Navbar({ config, children }: Props) {
   };
 
   return (
-    <Root>
+    <Root aria-label={t('navbar.label', 'Navigation bar')}>
       {loggedIn ? (
         navigationJson && (
           <>
