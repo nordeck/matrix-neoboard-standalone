@@ -588,10 +588,10 @@
   resolved "https://registry.yarnpkg.com/@fontsource/inter/-/inter-5.3.0.tgz#866278dc2357659f8be1755c8b67f29d3697b440"
   integrity sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==
 
-"@fontsource/noto-emoji@^5.2.11":
-  version "5.2.11"
-  resolved "https://registry.yarnpkg.com/@fontsource/noto-emoji/-/noto-emoji-5.2.11.tgz#5b0f84d24d0b2e1f5f38a15e2e307792f25ff459"
-  integrity sha512-3xG6tmjv1YgtwExUjqXQ3IgUhXT39V/k3UTbKuKUaRsqNaKzBtKweaZuWtOFUoUccjZEjepWAlLkLEQ4aonB7w==
+"@fontsource/noto-emoji@^5.3.3":
+  version "5.3.3"
+  resolved "https://registry.yarnpkg.com/@fontsource/noto-emoji/-/noto-emoji-5.3.3.tgz#701ee7381871cfb87e30339435aeddcacaf59b9b"
+  integrity sha512-0wFmVhOtfbVWn3BUVWqpNWioXd7jsiCDlWdwx7lXRggSoG/2OAIKOO2CyratupbUb7l/u3O+9xCW4Ya6wG4Haw==
 
 "@gilbarbara/deep-equal@^0.1.1":
   version "0.1.2"
@@ -892,10 +892,10 @@
   resolved "https://registry.yarnpkg.com/@livekit/mutex/-/mutex-1.1.1.tgz#72492b611d55be8130ba2271b7a436d94b1bc6d4"
   integrity sha512-EsshAucklmpuUAfkABPxJNhzj9v2sG7JuzFDL4ML1oJQSV14sqrpTYnsaOudMAw9yOaW53NU3QQTlUQoRs4czw==
 
-"@livekit/protocol@1.50.4":
-  version "1.50.4"
-  resolved "https://registry.yarnpkg.com/@livekit/protocol/-/protocol-1.50.4.tgz#31495741dd786924b8ba6e190dd2a6e5d3711c51"
-  integrity sha512-L1uggNQAqyY21smQY8AllyOYbcv9Me9TaxwuLytL1R8ck9nbYPmQLNwEDi3pOFGAMa5F8I2nUi2Jc59W5awxlA==
+"@livekit/protocol@1.56.0":
+  version "1.56.0"
+  resolved "https://registry.yarnpkg.com/@livekit/protocol/-/protocol-1.56.0.tgz#bb7d0481011368a6f3c83ac551132e40d5234532"
+  integrity sha512-HpC/MAyqfKLXZvQFjrtnQAOl809RUfAARxyThyrgACOvo4hh3oONOidHcwSqCT1MlyHtfWGqK7OnxnFVm93QAg==
   dependencies:
     "@bufbuild/protobuf" "^1.10.0"
 
@@ -1551,6 +1551,11 @@
   dependencies:
     "@types/prop-types" "*"
     csstype "^3.0.2"
+
+"@types/sdp-transform@^2.15.0":
+  version "2.15.0"
+  resolved "https://registry.yarnpkg.com/@types/sdp-transform/-/sdp-transform-2.15.0.tgz#f59a33ec631374794c2affc4c63ef60613285983"
+  integrity sha512-ikIFF0EaYt/2XetIYYVeMj6SB52oVXFasJUXDzWHgzNJS5ep2Pbsu7f8f3Za+dEie8HQtt3Zr9mHYBpWT0XgxQ==
 
 "@types/semver@^7.3.12":
   version "7.5.8"
@@ -4071,10 +4076,10 @@ jpeg-exif@^1.1.4:
   resolved "https://registry.yarnpkg.com/jpeg-exif/-/jpeg-exif-1.1.4.tgz#781a65b6cd74f62cb1c493511020f8d3577a1c2b"
   integrity sha512-a+bKEcCjtuW5WTdgeXFzswSrdqi0jk4XlEtZlx5A94wCoBpFjfFTbo/Tra5SpNCl/YFZPvcV1dJc+TAYeg6ROQ==
 
-js-base64@^3.7.8:
-  version "3.7.8"
-  resolved "https://registry.yarnpkg.com/js-base64/-/js-base64-3.7.8.tgz#af44496bc09fa178ed9c4adf67eb2b46f5c6d2a4"
-  integrity sha512-hNngCeKxIUQiEUN3GPJOkz4wF/YvdUdbNL9hsBcMQTkKzboD7T/q3OYOuuPZLUE6dBxSGpwhk5mwuDud7JVAow==
+js-base64@^3.9.9:
+  version "3.9.10"
+  resolved "https://registry.yarnpkg.com/js-base64/-/js-base64-3.9.10.tgz#bd7b2f3da2e213b7f81d77be77c3b97e6f09906e"
+  integrity sha512-XDQbwx7/EfGJwLTer+lFIA0OD38pZ/VtRcII4KgeflAP4IwQyB7raVMF6I0f3ai+w28D9do97ggR6ARG0627Mw==
 
 js-cookie@^3.0.0:
   version "3.0.8"
@@ -4299,16 +4304,18 @@ listr2@^8.2.5:
     rfdc "^1.4.1"
     wrap-ansi "^9.0.0"
 
-livekit-client@^2.21.0:
-  version "2.22.0"
-  resolved "https://registry.yarnpkg.com/livekit-client/-/livekit-client-2.22.0.tgz#1557dd5f7c0654efbb81cbac0f4a81aa008aeb86"
-  integrity sha512-GLtYQfRh/RsvXaOX1x609bFZ17yyKmKWDqu9JmkMKn9vIFLi2GsapRv9gT8OJO/1R2dsitrkbGmloyUfxWQsaA==
+livekit-client@^2.26.3:
+  version "2.26.3"
+  resolved "https://registry.yarnpkg.com/livekit-client/-/livekit-client-2.26.3.tgz#dc1304f824ae21180a8a9cfd5e1d06cd144928c0"
+  integrity sha512-KCSbg8+TLPjTMmGRs2orkpnqigpRheJO6l/gBmhjYDfUj6owe2uRi8T9eRUdKpen4uQ5u/Qb+9sZ8ckEvtJ39g==
   dependencies:
     "@livekit/mutex" "1.1.1"
-    "@livekit/protocol" "1.50.4"
+    "@livekit/protocol" "1.56.0"
+    "@types/sdp-transform" "^2.15.0"
     events "^3.3.0"
     jose "^6.1.0"
     loglevel "^1.9.2"
+    machina "^7.0.0"
     sdp-transform "^2.15.0"
     tslib "2.8.1"
     typed-emitter "^2.1.0"
@@ -4390,6 +4397,11 @@ lz-string@^1.5.0:
   version "1.5.0"
   resolved "https://registry.yarnpkg.com/lz-string/-/lz-string-1.5.0.tgz#c1ab50f77887b712621201ba9fd4e3a6ed099941"
   integrity sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==
+
+machina@^7.0.0:
+  version "7.0.1"
+  resolved "https://registry.yarnpkg.com/machina/-/machina-7.0.1.tgz#859ad49203a5e194ed6bd1f6ef102c308bf6b839"
+  integrity sha512-0Xkgs8NeBvO2hW6bjJT8ewLWrMfh1haMPstaghpASWjXkLjRhtDiaJG1Kb7mslaOHxZYxpH7PIjpmirRVYbMMA==
 
 magic-string@^0.30.21, magic-string@^0.30.7:
   version "0.30.21"
