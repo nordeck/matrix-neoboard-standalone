@@ -40,7 +40,7 @@ export type RoomJoinRules = {
 
 const allowConditionSchema = Joi.object<AllowCondition, true>({
   type: Joi.string().required(),
-  room_id: Joi.string().pattern(new RegExp('^!')).required(),
+  room_id: Joi.string().pattern(new RegExp('^!')),
 }).unknown();
 
 const roomJoinRulesSchema = Joi.object<RoomJoinRules>({

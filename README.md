@@ -17,25 +17,25 @@ Therefore, all of NeoBoard's configuration options also apply when using it in s
 NeoBoard standalone itself exposes some aditional configuration options, which
 can either be set via an environment variable or the `.env`-file.
 
-| Name                                    | Description                                                                                                                                                                                    | Example                                    |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `REACT_APP_WIDGET_BASE`                 | This sets the widget url for when the room is viewed using element-web or other widget-supporting clients. The schema (i.e.: `https://`) is required. If not set, a widget won't be available. | `https://neoboard.example.com`             |
-| `REACT_APP_HOMESERVER`                  | If set, it uses this homeserver instead of showing an input field on the login screen. Either a domain name or homeserver URL.                                                                 | `example.com` or `https://example.com`     |
-| `REACT_APP_SKIP_LOGIN`                  | If set to `true` and `REACT_APP_HOMESERVER` is set, then the application skips welcome/login screens and starts SSO immediately. It is not set by default.                                     | `true`                                     |
-| `REACT_APP_SKIP_USER_LOGIN`             | If set to `true` and `REACT_APP_SKIP_LOGIN` is not set or `false`, then the application skips server name input to start user login. It is not set by default.                                 | `true`                                     |
-| `REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN` | If set to `true` and `REACT_APP_SKIP_LOGIN` is not set or `false`, then the application skips restricted guests login. Defaults to `true`,                                                     | `true`                                     |
-| `REACT_APP_BOT_USER_ID`                 | The user id of the bot that is invited when a board with access `anyone` (`join_rule`: `knock`) is created. It is not set by default.                                                          | `bot@example.com`                          |
-| `REACT_APP_LOGOUT_REDIRECT_URL`         | If set, the application redirects the user to the specified URL after logout.                                                                                                                  | `https://id.example.com/logout`            |
-| `REACT_APP_PRODUCT_NAME`                | The name of the product to be displayed.                                                                                                                                                       | `NeoBoard`                                 |
-| `REACT_APP_APPEARANCE`                  | An appearance to be shown. Either `neoboard` or `opendesk`.                                                                                                                                    | `neoboard`                                 |
-| `REACT_APP_FAVICON_16`                  | The URL of the 16x16 favicon. Defaults to the icon bundled for the configured appearance.                                                                                                      | `https://example.com/favicon-16.png`       |
-| `REACT_APP_FAVICON_32`                  | The URL of the 32x32 favicon. Defaults to the icon bundled for the configured appearance.                                                                                                      | `https://example.com/favicon-32.png`       |
-| `REACT_APP_APPLE_TOUCH_ICON`            | The URL of the 180x180 apple touch icon. Defaults to the icon bundled for the configured appearance.                                                                                           | `https://example.com/apple-touch-icon.png` |
-| `REACT_APP_LIGHT_PRIMARY_COLOR`         | This overrides a primary palette color for the light theme.                                                                                                                                    | `#e85e10`                                  |
-| `REACT_APP_LIGHT_PRIMARY_COLOR_LIGHT`   | This overrides a primary palette light color for the light theme.                                                                                                                              | `#ff8a42`                                  |
-| `REACT_APP_LIGHT_PRIMARY_COLOR_DARK`    | This overrides a primary palette light color for the dark theme.                                                                                                                               | `#b52e00`                                  |
-| `REACT_APP_LIGHT_BACKGROUND_LOGGED_IN`  | A background when user is logged in.                                                                                                                                                           | `#fcf9f3`                                  |
-| `REACT_APP_LIGHT_BACKGROUND_CARD`       | A card background when a board is created.                                                                                                                                                     | `#fce2cf`                                  |
+| Name                                    | Description                                                                                                                                                                                                                                                                     | Example                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `REACT_APP_WIDGET_BASE`                 | This sets the widget url for when the room is viewed using element-web or other widget-supporting clients. The schema (i.e.: `https://`) is required. If not set, a widget won't be available.                                                                                  | `https://neoboard.example.com`             |
+| `REACT_APP_HOMESERVER`                  | If set, it uses this homeserver instead of showing an input field on the login screen. Either a domain name or homeserver URL.                                                                                                                                                  | `example.com` or `https://example.com`     |
+| `REACT_APP_SKIP_LOGIN`                  | If set to `true` and `REACT_APP_HOMESERVER` is set, then the application skips welcome/login screens and starts SSO immediately. It is not set by default.                                                                                                                      | `true`                                     |
+| `REACT_APP_SKIP_USER_LOGIN`             | If set to `true`, the login screen hides the regular user login. It is assumed to be used for guest only setups using the board link. It is not set by default.                                                                                                                 | `true`                                     |
+| `REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN` | If set to `false`, the login screen shows a "Join as guest" form when a board link is opened. Requires `REACT_APP_HOMESERVER`. See [Restricted Guest Access](#restricted-guest-access). Defaults to `true`.                                                                     | `false`                                    |
+| `REACT_APP_BOT_USER_ID`                 | The user ID of the bot that accepts knocks on boards with access `anyone`. The bot is invited when a board's access is changed to `anyone` and removed when it is changed back to `private`. If not set, the board access type selector is not shown. It is not set by default. | `@neoboard-bot:example.com`                |
+| `REACT_APP_LOGOUT_REDIRECT_URL`         | If set, the application redirects the user to the specified URL after logout.                                                                                                                                                                                                   | `https://id.example.com/logout`            |
+| `REACT_APP_PRODUCT_NAME`                | The name of the product to be displayed.                                                                                                                                                                                                                                        | `NeoBoard`                                 |
+| `REACT_APP_APPEARANCE`                  | An appearance to be shown. Either `neoboard` or `opendesk`.                                                                                                                                                                                                                     | `neoboard`                                 |
+| `REACT_APP_FAVICON_16`                  | The URL of the 16x16 favicon. Defaults to the icon bundled for the configured appearance.                                                                                                                                                                                       | `https://example.com/favicon-16.png`       |
+| `REACT_APP_FAVICON_32`                  | The URL of the 32x32 favicon. Defaults to the icon bundled for the configured appearance.                                                                                                                                                                                       | `https://example.com/favicon-32.png`       |
+| `REACT_APP_APPLE_TOUCH_ICON`            | The URL of the 180x180 apple touch icon. Defaults to the icon bundled for the configured appearance.                                                                                                                                                                            | `https://example.com/apple-touch-icon.png` |
+| `REACT_APP_LIGHT_PRIMARY_COLOR`         | This overrides a primary palette color for the light theme.                                                                                                                                                                                                                     | `#e85e10`                                  |
+| `REACT_APP_LIGHT_PRIMARY_COLOR_LIGHT`   | This overrides a primary palette light color for the light theme.                                                                                                                                                                                                               | `#ff8a42`                                  |
+| `REACT_APP_LIGHT_PRIMARY_COLOR_DARK`    | This overrides a primary palette light color for the dark theme.                                                                                                                                                                                                                | `#b52e00`                                  |
+| `REACT_APP_LIGHT_BACKGROUND_LOGGED_IN`  | A background when user is logged in.                                                                                                                                                                                                                                            | `#fcf9f3`                                  |
+| `REACT_APP_LIGHT_BACKGROUND_CARD`       | A card background when a board is created.                                                                                                                                                                                                                                      | `#fce2cf`                                  |
 
 If the appearance is set to `opendesk`, the following options exist for configuring
 the navigation bar:
@@ -61,30 +61,45 @@ the navigation bar:
 All options above are read at container start, so changing one only needs a
 redeployment.
 
-### Restricted Guest Access
+### Guest Access
 
-NeoBoard Standalone has an experimental support for restricted guest access.
-It allows unauthenticated users to join a specific board by opening a link to the board and entering the display name.
-When enabled, the login screen shows a "Join as guest" form.
+NeoBoard Standalone supports access to boards via a link.
+People without an account can join a specific board as a restricted guest: they open a link to the board and enter a display name.
+People with an account log in as usual and can request access to the board with the "Get access" button.
 
 #### Prerequisites
 
 - Synapse homeserver with Element [Restricted Guests Module](https://github.com/element-hq/element-modules/tree/main/modules/restricted-guests) installed.
-- `REACT_APP_HOMESERVER` must be set, since guest login needs a known homeserver to register against.
+- `REACT_APP_HOMESERVER` must be set, a guest login needs a homeserver to register against.
 - `REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN` must be set to `false` to activate restricted guest login.
-- A board link: The guest login form only appears when the user navigates to a board URL (e.g. `https://neoboard.example.com/board/!roomId:example.com`).
-  Without a board ID in the URL, only the regular user login is shown.
-- A board must link to the ask to join room.
+- A bot must be available, see [NeoBoard Bot](https://github.com/nordeck/matrix-neoboard-bot). It accepts knocks automatically, by inviting the user who knocked.
+- A bot account, must be set in `REACT_APP_BOT_USER_ID`.
+- The board's access must be set to `anyone` (see [Board access](#board-access)). Guests cannot join `private` boards.
+- The guest login form appears when the user navigates to a board URL (e.g. `https://neoboard.example.com/board/!roomId:example.com`).
+
+#### Board access
+
+A board's access is changed with the `Access type` selector in the board header:
+
+- `Private`: only invited people can join (`join_rule`: `invite`).
+- `Anyone`: anyone with the link can join (`join_rule`: `knock`). The bot is invited to accept these requests.
+
+The `Access type` selector is shown only if `REACT_APP_BOT_USER_ID` is set and the user has permissions to
+change the room's join rules, can invite and remove members, and has a higher power level than the bot.
+When a regular user opens a link to an `anyone` board they have not joined they see a "Get access" button.
 
 #### How it works
 
-1. User creates a board with access `anyone` (a room with `join_rule`: `knock`).
-2. Shares a link with a guest or a user with existing account.
-3. The guest opens a link and enters a display name and clicks "Join as guest".
+1. A board member changes the board's access to `Anyone`. This changes the room's join rule to `knock` and invites the bot.
+2. The member shares the board link with a guest or a user with an existing account.
+3. The guest opens the link, enters a display name and clicks "Join as guest". A user with an existing account can get access to the board.
 4. The application registers a guest account on the configured homeserver.
 5. The guest knocks on the board's Matrix room.
-6. A knock request is accepted via the bot.
+6. The bot accepts the knock by inviting the guest, and the application joins the room.
 7. The guest is logged in and can collaborate on the board.
+
+A user with an existing account opens the link, logs in and clicks "Get access".
+The application knocks on the room, and once the bot has accepted, joins the board.
 
 #### Configuration examples
 
@@ -93,6 +108,7 @@ Show both user login and guest login:
 ```env
 REACT_APP_HOMESERVER=matrix.example.com
 REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN=false
+REACT_APP_BOT_USER_ID=@neoboard-bot:example.com
 ```
 
 Show only guest login (hide user login):
@@ -101,12 +117,7 @@ Show only guest login (hide user login):
 REACT_APP_HOMESERVER=matrix.example.com
 REACT_APP_SKIP_USER_LOGIN=true
 REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN=false
-```
-
-The bot configuration:
-
-```env
-REACT_APP_BOT_USER_ID=bot@example.com
+REACT_APP_BOT_USER_ID=@neoboard-bot:example.com
 ```
 
 ### Content Security Policy

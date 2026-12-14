@@ -9,7 +9,7 @@
   },
   "accessTypeSelect": {
     "anyone": {
-      "description": "Anyone, including guests, can access",
+      "description": "Anyone with the link can join",
       "text": "Anyone"
     },
     "label": "Access type",
@@ -23,7 +23,6 @@
   },
   "boardGetAccess": {
     "getAccess": "Get access",
-    "getAccessFailed": "Cannot access the board",
     "getAccessFailed_joinFail": "Cannot access the board: join failed.",
     "getAccessFailed_knockFail": "Cannot access the board: knock failed.",
     "title": "Request access to the board:"

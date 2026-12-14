@@ -18,11 +18,11 @@
 
 import { styled } from '@mui/material';
 import { Suspense } from 'react';
-import ErrorBoundary from '../ErrorBoundary.tsx';
-import { AccessSelect } from './AccessSelect.tsx';
-import { InvitesMenu } from './InvitesMenu.tsx';
-import { ShareMenu } from './ShareMenu.tsx';
-import { UserMenu } from './UserMenu.tsx';
+import ErrorBoundary from '../ErrorBoundary';
+import { AccessSelect } from './AccessSelect';
+import { InvitesMenu } from './InvitesMenu';
+import { ShareMenu } from './ShareMenu';
+import { UserMenu } from './UserMenu';
 
 const MenuWrapper = styled('div')({
   display: 'flex',

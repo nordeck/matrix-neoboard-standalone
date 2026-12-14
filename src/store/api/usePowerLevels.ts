@@ -31,9 +31,11 @@ import { selectRoomCreateEventByRoomId } from './roomCreateApi';
 export function usePowerLevels({
   roomId,
   userId,
+  botUserId,
 }: {
   roomId: string;
   userId: string;
+  botUserId?: string;
 }): WhiteboardPermissions {
   const powerLevels: StateEvent<PowerLevelsStateEvent> | undefined =
     useAppSelector((state) =>
@@ -42,5 +44,10 @@ export function usePowerLevels({
   const roomCreate: StateEvent<StateEventCreateContent> | undefined =
     useAppSelector((state) => selectRoomCreateEventByRoomId(state, roomId));
 
-  return calculateWhiteboardPermissions(powerLevels, roomCreate, userId);
+  return calculateWhiteboardPermissions(
+    powerLevels,
+    roomCreate,
+    userId,
+    botUserId,
+  );
 }

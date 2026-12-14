@@ -129,12 +129,6 @@ describe('isValidRoomJoinRulesEvent', () => {
     {
       content: {
         join_rule: 'restricted',
-        allow: [{ type: 'm.room_membership' }],
-      },
-    },
-    {
-      content: {
-        join_rule: 'restricted',
         allow: [{ type: 'm.room_membership', room_id: 23 }],
       },
     },

@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -19,12 +19,17 @@
 import { Typography } from '@mui/material';
 import { LoginWrapper } from './styles';
 
+import { getEnvironment } from '@matrix-widget-toolkit/mui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isSkipGuestLogin, isSkipUserLogin } from '../../lib';
+import {
+  isSkipGuestLogin,
+  isSkipUserLogin,
+  isValidServerName,
+} from '../../lib';
 import { getRedirectPath } from '../../redirectPath';
-import { GuestLogin } from './GuestLogin.tsx';
-import { UserLogin } from './UserLogin.tsx';
+import { GuestLogin } from './GuestLogin';
+import { UserLogin } from './UserLogin';
 
 /**
  * Simple login component demonstrating the login flow.
@@ -77,9 +82,9 @@ export function Login() {
       </Typography>
 
       {!isSkipUserLogin() && <UserLogin />}
-      {!isSkipGuestLogin() && roomId && (
-        <GuestLogin roomId={roomId} primary={isSkipUserLogin()} />
-      )}
+      {!isSkipGuestLogin() &&
+        isValidServerName(getEnvironment('REACT_APP_HOMESERVER')) &&
+        roomId && <GuestLogin roomId={roomId} primary={isSkipUserLogin()} />}
     </LoginWrapper>
   );
 }

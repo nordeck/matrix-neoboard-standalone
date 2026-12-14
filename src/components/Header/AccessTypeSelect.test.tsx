@@ -27,12 +27,52 @@ describe('<AccessTypeSelect/>', () => {
     onChange = vi.fn();
   });
 
-  it('should render without exploding', () => {
+  it('should render private option', () => {
     render(<AccessTypeSelect accessType="private" onChange={onChange} />);
 
     expect(
       screen.getByRole('combobox', { name: 'Access type' }),
     ).toHaveTextContent('Private');
+  });
+
+  it('should render anyone option', () => {
+    render(<AccessTypeSelect accessType="anyone" onChange={onChange} />);
+
+    expect(
+      screen.getByRole('combobox', { name: 'Access type' }),
+    ).toHaveTextContent('Anyone');
+  });
+
+  it('should update the rendered option when the access type changes', () => {
+    const { rerender } = render(
+      <AccessTypeSelect accessType="private" onChange={onChange} />,
+    );
+
+    rerender(<AccessTypeSelect accessType="anyone" onChange={onChange} />);
+
+    expect(
+      screen.getByRole('combobox', { name: 'Access type' }),
+    ).toHaveTextContent('Anyone');
+  });
+
+  it('should mark access type as selected', async () => {
+    render(<AccessTypeSelect accessType="private" onChange={onChange} />);
+
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Access type' }),
+    );
+
+    expect(
+      screen.getByRole('listbox', { name: 'Access type' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Private' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('option', { name: 'Anyone' })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    );
   });
 
   it('should select anyone option', async () => {
@@ -41,7 +81,12 @@ describe('<AccessTypeSelect/>', () => {
     await userEvent.click(
       screen.getByRole('combobox', { name: 'Access type' }),
     );
-    await userEvent.click(screen.getByRole('option', { name: 'Anyone' }));
+    await userEvent.click(
+      screen.getByRole('option', {
+        name: 'Anyone',
+        description: 'Anyone with the link can join',
+      }),
+    );
 
     expect(onChange).toHaveBeenLastCalledWith('anyone');
   });
@@ -50,9 +95,16 @@ describe('<AccessTypeSelect/>', () => {
     render(<AccessTypeSelect accessType="anyone" onChange={onChange} />);
 
     await userEvent.click(
-      screen.getByRole('combobox', { name: 'Access type' }),
+      screen.getByRole('combobox', {
+        name: 'Access type',
+      }),
     );
-    await userEvent.click(screen.getByRole('option', { name: 'Private' }));
+    await userEvent.click(
+      screen.getByRole('option', {
+        name: 'Private',
+        description: 'Only invited people can join',
+      }),
+    );
 
     expect(onChange).toHaveBeenLastCalledWith('private');
   });

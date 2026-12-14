@@ -27,9 +27,9 @@ import {
   Select,
   SelectChangeEvent,
 } from '@mui/material';
-import { unstable_useId as useId, visuallyHidden } from '@mui/utils';
+import { visuallyHidden } from '@mui/utils';
 import { TFunction } from 'i18next';
-import { Dispatch, ReactElement, useCallback } from 'react';
+import { Dispatch, ReactElement, useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type AccessType = 'private' | 'anyone';
@@ -84,25 +84,36 @@ export function AccessTypeSelect({
           </>
         )}
       >
-        {renderMenuItem('private', t)}
-        {renderMenuItem('anyone', t)}
+        {renderMenuItem('private', selectId, t)}
+        {renderMenuItem('anyone', selectId, t)}
       </Select>
     </FormControl>
   );
 }
 
-const renderMenuItem = (accessType: AccessType, t: TFunction) => {
+const renderMenuItem = (
+  accessType: AccessType,
+  selectId: string,
+  t: TFunction,
+) => {
+  const itemLabelId = `${selectId}-${accessType}-label`;
+  const itemDescriptionId = `${selectId}-${accessType}-description`;
+
   return (
     <MenuItem
       key={accessType}
       value={accessType}
-      aria-label={itemText(accessType, t)}
+      aria-labelledby={itemLabelId}
+      aria-describedby={itemDescriptionId}
     >
       <ListItemIcon>{itemIcon(accessType)}</ListItemIcon>
       <ListItemText
         primary={itemText(accessType, t)}
         secondary={itemDescription(accessType, t)}
-        slotProps={{ secondary: { noWrap: true } }}
+        slotProps={{
+          primary: { id: itemLabelId },
+          secondary: { id: itemDescriptionId, noWrap: true },
+        }}
       />
     </MenuItem>
   );
@@ -136,7 +147,7 @@ function itemDescription(accessType: AccessType, t: TFunction): string {
     case 'anyone':
       return t(
         'accessTypeSelect.anyone.description',
-        'Anyone, including guests, can access',
+        'Anyone with the link can join',
       );
   }
 }

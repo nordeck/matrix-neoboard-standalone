@@ -50,6 +50,7 @@ export function BoardGetAccess({
   );
   const handleGetAccess = useCallback(async () => {
     setIsLoading(true);
+    setError(undefined);
 
     onKnockRoom();
     try {
@@ -104,18 +105,13 @@ export function BoardGetAccess({
                     context: 'knockFail',
                   },
                 )
-              : error === 'joinFail'
-                ? t(
-                    'boardGetAccess.getAccessFailed',
-                    'Cannot access the board: join failed.',
-                    {
-                      context: 'joinFail',
-                    },
-                  )
-                : t(
-                    'boardGetAccess.getAccessFailed',
-                    'Cannot access the board',
-                  )}
+              : t(
+                  'boardGetAccess.getAccessFailed',
+                  'Cannot access the board: join failed.',
+                  {
+                    context: 'joinFail',
+                  },
+                )}
           </AlertTitle>
         </Alert>
       )}

@@ -34,25 +34,37 @@ import { AccessType, AccessTypeSelect } from './AccessTypeSelect';
 
 export function AccessSelect({ roomId }: { roomId: string }) {
   const { standaloneClient, userId } = useLoggedIn();
-  const { canChangeAccess } = usePowerLevels({ roomId, userId });
+  const botUserId = getBotUserId();
+  const { canChangeAccess } = usePowerLevels({ roomId, userId, botUserId });
 
   const joinRule: JoinRule | undefined = useAppSelector(
     (state) => selectRoomJoinRulesById(state, roomId)?.content.join_rule,
   );
 
-  const botUserId = getBotUserId();
   const selectMembership = useMemo(() => {
     if (!botUserId) {
       return () => undefined;
     }
 
-    return makeSelectMembership(botUserId, roomId, 'join');
+    return makeSelectMembership(
+      botUserId,
+      roomId,
+      (membership) => membership === 'invite' || membership === 'join',
+    );
   }, [botUserId, roomId]);
-  const botJoinMember = useAppSelector((state) => selectMembership(state));
-  const isBotJoined = botJoinMember !== undefined;
+  const botMember = useAppSelector((state) => selectMembership(state));
+  const isBotMember = botMember !== undefined;
 
   const handleChange = useCallback(
     async (accessType: AccessType) => {
+      if (!botUserId) {
+        return;
+      }
+      if (accessType === 'anyone' && !isBotMember) {
+        await standaloneClient.invite(roomId, botUserId);
+      } else if (accessType === 'private' && isBotMember) {
+        await standaloneClient.kick(roomId, botUserId);
+      }
       const roomJoinRules: RoomJoinRules = {
         join_rule: getJoinRule(accessType),
       };
@@ -62,15 +74,8 @@ export function AccessSelect({ roomId }: { roomId: string }) {
         roomJoinRules,
         roomId,
       );
-      if (botUserId !== undefined) {
-        if (accessType === 'anyone') {
-          await standaloneClient.invite(roomId, botUserId);
-        } else if (isBotJoined) {
-          await standaloneClient.kick(roomId, botUserId);
-        }
-      }
     },
-    [standaloneClient, roomId, botUserId, isBotJoined],
+    [standaloneClient, roomId, botUserId, isBotMember],
   );
 
   const accessType = getAccessType(joinRule);
@@ -81,7 +86,7 @@ export function AccessSelect({ roomId }: { roomId: string }) {
   return <AccessTypeSelect accessType={accessType} onChange={handleChange} />;
 }
 
-function getAccessType(joinRule: JoinRule): AccessType | undefined {
+function getAccessType(joinRule: JoinRule | undefined): AccessType | undefined {
   switch (joinRule) {
     case 'invite':
       return 'private';

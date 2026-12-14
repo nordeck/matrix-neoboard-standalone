@@ -80,7 +80,7 @@ describe('<BoardGetAccess/>', () => {
     };
   });
 
-  it('should render without exploding', async () => {
+  it('should render without exploding', () => {
     render(
       <BoardGetAccess
         roomId={roomId}
@@ -130,8 +130,6 @@ describe('<BoardGetAccess/>', () => {
     await waitFor(() => {
       expect(standaloneClient.joinRoom).toHaveBeenCalledWith(roomId);
     });
-
-    expect(standaloneClient.knockRoom).toHaveBeenCalledWith(roomId);
 
     expect(screen.getByRole('button', { name: 'Get access' })).toBeDisabled();
   });
@@ -191,8 +189,6 @@ describe('<BoardGetAccess/>', () => {
     await waitFor(() => {
       expect(standaloneClient.joinRoom).toHaveBeenCalledWith(roomId);
     });
-
-    expect(standaloneClient.knockRoom).toHaveBeenCalledWith(roomId);
 
     const alert = screen.getByRole('alert');
     expect(

@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -46,6 +46,9 @@ export type IUser = {
 
 type SummaryJoinRule = JoinRule | 'private';
 
+/**
+ * The room summary. It currently contains only the fields that are used.
+ */
 export type IRoomSummary = {
   join_rule?: SummaryJoinRule;
   membership: MembershipState;
@@ -99,6 +102,11 @@ export type StandaloneClient = Pick<
    */
   searchUsers(searchTerm: string, limit?: number): Promise<IUser[]>;
 
+  /**
+   * Fetches the summary of the room.
+   * @param roomIdOrAlias - The ID or alias of the room to get the summary of.
+   * @param via - The servers to attempt to request the summary from, when the local server cannot generate it
+   */
   getRoomSummary(roomIdOrAlias: string, via?: string[]): Promise<IRoomSummary>;
 
   /**

@@ -33,8 +33,16 @@ import {
 import { ComponentType, PropsWithChildren } from 'react';
 import { Provider } from 'react-redux';
 import { first, firstValueFrom, ReplaySubject, Subject } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mockLoggedInApis } from '../../lib/testUtils';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  Mocked,
+  vi,
+} from 'vitest';
+import { mockLoggedInApis, mockMatrixClient } from '../../lib/testUtils';
 import { Application } from '../../state';
 import { ApplicationProvider } from '../../state/useApplication';
 import { createStore, initializeStore } from '../../store';
@@ -47,11 +55,17 @@ import { GuestLogin } from './GuestLogin';
 import { mockRoomMember } from '@nordeck/matrix-neoboard-react-sdk/src/lib/testUtils/matrixTestUtils';
 import type { FetchMock } from 'vitest-fetch-mock';
 import { MatrixCredentials } from '../../auth';
+import { MatrixStandaloneClient } from '../../toolkit/standalone';
 const fetch = global.fetch as FetchMock;
 
 vi.mock('matrix-js-sdk', async () => ({
   ...(await vi.importActual('matrix-js-sdk')),
   MatrixClient: vi.fn(),
+}));
+
+vi.mock('../../toolkit/standalone', async () => ({
+  ...(await vi.importActual('../../toolkit/standalone')),
+  MatrixStandaloneClient: vi.fn(),
 }));
 
 vi.mock('@matrix-widget-toolkit/mui', async () => ({
@@ -72,8 +86,8 @@ const matrixCredentials: MatrixCredentials = {
 };
 
 describe('<GuestLogin />', () => {
+  let clientMock: Mocked<MatrixClient>;
   let standaloneClient: MockedStandaloneClient;
-  let clientMock: MatrixClient;
   let eventsSubject: Subject<StateEvent<RoomMemberStateEventContent>>;
   let application: Application;
 
@@ -102,21 +116,11 @@ describe('<GuestLogin />', () => {
       return '';
     });
 
-    clientMock = {
-      startClient: vi.fn(),
-      stopClient: vi.fn(),
-      whoami: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      once: vi.fn(),
-      knockRoom: vi.fn().mockResolvedValue(undefined),
-      joinRoom: vi.fn().mockResolvedValue(undefined),
-    } as unknown as MatrixClient;
+    clientMock = mockMatrixClient();
     vi.mocked(MatrixClient).mockImplementation(function () {
       return clientMock;
     });
-
-    vi.mocked(clientMock).once.mockImplementation((event, listener) => {
+    clientMock.once.mockImplementation((event, listener) => {
       if (event === ClientEvent.Sync) {
         (listener as ClientEventHandlerMap[ClientEvent.Sync])(
           SyncState.Prepared,
@@ -126,10 +130,12 @@ describe('<GuestLogin />', () => {
       return clientMock;
     });
 
-    eventsSubject = new ReplaySubject<
-      StateEvent<RoomMemberStateEventContent>
-    >();
-    vi.mocked(clientMock.knockRoom).mockImplementation(async () => {
+    standaloneClient = mockStandaloneClient();
+    vi.mocked(MatrixStandaloneClient).mockImplementation(function () {
+      return standaloneClient;
+    });
+    eventsSubject = new ReplaySubject();
+    standaloneClient.knockRoom.mockImplementation(async () => {
       eventsSubject.next(
         mockRoomMember({
           state_key: guestUserId,
@@ -138,7 +144,7 @@ describe('<GuestLogin />', () => {
       );
       return { room_id: roomId };
     });
-    vi.mocked(clientMock.joinRoom).mockImplementation(async () => {
+    standaloneClient.joinRoom.mockImplementation(async () => {
       eventsSubject.next(
         mockRoomMember({
           state_key: guestUserId,
@@ -147,8 +153,6 @@ describe('<GuestLogin />', () => {
       );
       return {} as Room;
     });
-
-    standaloneClient = mockStandaloneClient();
     standaloneClient.eventsObservable.mockReturnValue(eventsSubject);
 
     const { standaloneApi, widgetApi } = mockLoggedInApis({
@@ -174,6 +178,7 @@ describe('<GuestLogin />', () => {
   afterEach(async () => {
     application.destroy();
     fetch.resetMocks();
+    vi.restoreAllMocks();
   });
 
   it('should render without exploding', () => {
@@ -221,6 +226,7 @@ describe('<GuestLogin />', () => {
     await userEvent.type(input, 'Alice Alice');
 
     expect(input).toHaveValue('Alice Alice');
+    expect(screen.getByRole('button', { name: 'Join as guest' })).toBeEnabled();
   });
 
   it('should disable the join button for a whitespace only display name', async () => {
@@ -238,7 +244,7 @@ describe('<GuestLogin />', () => {
     ).toBeDisabled();
   });
 
-  it('should register a guest', async () => {
+  it('should register a guest and knock and join the room', async () => {
     render(<GuestLogin roomId={roomId} />, {
       wrapper: Wrapper,
     });
@@ -271,25 +277,9 @@ describe('<GuestLogin />', () => {
         body: JSON.stringify({ displayname: 'Alice' }),
       }),
     );
-  });
 
-  it('should register a guest and knock and join the room', async () => {
-    render(<GuestLogin roomId={roomId} />, {
-      wrapper: Wrapper,
-    });
-
-    await userEvent.type(
-      screen.getByRole('textbox', { name: 'Display name' }),
-      'Alice',
-    );
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Join as guest' }),
-    );
-
-    await waitForLoggedIn(application);
-
-    expect(clientMock.knockRoom).toHaveBeenCalledWith(roomId);
-    expect(clientMock.joinRoom).toHaveBeenCalledWith(roomId);
+    expect(standaloneClient.knockRoom).toHaveBeenCalledWith(roomId);
+    expect(standaloneClient.joinRoom).toHaveBeenCalledWith(roomId);
   });
 
   it('should show an error message if guest registration fails', async () => {
@@ -316,11 +306,11 @@ describe('<GuestLogin />', () => {
     expect(
       await screen.findByText('Guest registration failed. Please try again.'),
     ).toBeInTheDocument();
-    expect(clientMock.knockRoom).not.toHaveBeenCalled();
+    expect(standaloneClient.knockRoom).not.toHaveBeenCalled();
   });
 
   it('should show an error message if knocking the room fails', async () => {
-    vi.mocked(clientMock.knockRoom).mockRejectedValue(new Error());
+    standaloneClient.knockRoom.mockRejectedValue(new Error());
 
     render(<GuestLogin roomId={roomId} />, {
       wrapper: Wrapper,
@@ -337,8 +327,59 @@ describe('<GuestLogin />', () => {
     expect(
       await screen.findByText('Failed to join as guest. Please try again.'),
     ).toBeInTheDocument();
-    expect(clientMock.joinRoom).not.toHaveBeenCalled();
-    expect(application.getCredentials().getMatrixCredentials()).toBeNull();
+    expect(standaloneClient.joinRoom).not.toHaveBeenCalled();
+  });
+
+  it('should show an error message if knock is rejected', async () => {
+    standaloneClient.knockRoom.mockImplementation(async () => {
+      eventsSubject.next(
+        mockRoomMember({
+          state_key: guestUserId,
+          content: { membership: 'leave' },
+        }),
+      );
+      return { room_id: roomId };
+    });
+
+    render(<GuestLogin roomId={roomId} />, {
+      wrapper: Wrapper,
+    });
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Display name' }),
+      'Alice',
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Join as guest' }),
+    );
+
+    expect(
+      await screen.findByText('Failed to join as guest. Please try again.'),
+    ).toBeInTheDocument();
+    expect(standaloneClient.joinRoom).not.toHaveBeenCalled();
+    expect(clientMock.stopClient).toHaveBeenCalled();
+  });
+
+  it('should show an error message if joining the room fails', async () => {
+    standaloneClient.joinRoom.mockRejectedValue(new Error());
+
+    render(<GuestLogin roomId={roomId} />, {
+      wrapper: Wrapper,
+    });
+
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Display name' }),
+      'Alice',
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Join as guest' }),
+    );
+
+    expect(
+      await screen.findByText('Failed to join as guest. Please try again.'),
+    ).toBeInTheDocument();
+    expect(standaloneClient.joinRoom).toHaveBeenCalledWith(roomId);
+    expect(screen.getByRole('button', { name: 'Join as guest' })).toBeEnabled();
   });
 });
 

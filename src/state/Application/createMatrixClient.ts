@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -24,11 +24,11 @@ import {
 } from 'matrix-js-sdk';
 import { MatrixCredentials } from '../../auth';
 
-export async function createMatrixClient(
+export function createMatrixClient(
   matrixCredentials: MatrixCredentials,
   oauthClientId?: string,
   onTokenRefresh?: TokenRefreshCallback,
-): Promise<MatrixClient> {
+): MatrixClient {
   return new MatrixClient({
     baseUrl: matrixCredentials.homeserverUrl,
     accessToken: matrixCredentials.accessToken,

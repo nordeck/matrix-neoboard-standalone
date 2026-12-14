@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -26,13 +26,32 @@ import {
   StyledLoginForm,
 } from './styles';
 
+import {
+  isValidRoomMemberStateEvent,
+  MembershipState,
+} from '@matrix-widget-toolkit/api';
 import { getEnvironment } from '@matrix-widget-toolkit/mui';
+import { MatrixClient } from 'matrix-js-sdk';
 import { useTranslation } from 'react-i18next';
 import { useStore } from 'react-redux';
+import {
+  filter,
+  firstValueFrom,
+  map,
+  ReplaySubject,
+  Subscription,
+  timeout,
+} from 'rxjs';
 import { discoverHomeserverUrl } from '../../auth';
 import { isValidServerName } from '../../lib';
+import { createMatrixClient } from '../../state';
 import { useApplication } from '../../state/useApplication';
 import { makeSelectMembership, RootState, waitForSelector } from '../../store';
+import {
+  isDefined,
+  MatrixStandaloneClient,
+  StandaloneClient,
+} from '../../toolkit/standalone';
 import { registerGuest } from './registerGuest';
 
 export function GuestLogin({
@@ -76,61 +95,109 @@ export function GuestLogin({
 
       setIsJoining(true);
 
+      const homeserverUrl = await discoverHomeserverUrl(staticServerName);
+
+      if (!homeserverUrl) {
+        console.error('Could not get homeserver base URL');
+        setIsJoining(false);
+        return;
+      }
+
+      const matrixCredentials = await registerGuest(homeserverUrl, displayName);
+
+      if (!matrixCredentials) {
+        setIsJoining(false);
+        setGuestMessage(
+          t(
+            'login.guestRegistrationFailed',
+            'Guest registration failed. Please try again.',
+          ),
+        );
+        return;
+      }
+
+      let matrixClient: MatrixClient | undefined = undefined;
+      let membershipSubscription: Subscription | undefined = undefined;
       try {
-        const homeserverUrl = await discoverHomeserverUrl(staticServerName);
+        matrixClient = createMatrixClient(matrixCredentials);
 
-        if (!homeserverUrl) {
-          throw new Error('Could not get homeserver base URL');
-        }
-
-        const matrixCredentials = await registerGuest(
-          homeserverUrl,
-          displayName,
+        const standaloneClient: StandaloneClient = new MatrixStandaloneClient(
+          matrixClient,
         );
 
-        if (!matrixCredentials) {
-          setGuestMessage(
-            t(
-              'login.guestRegistrationFailed',
-              'Guest registration failed. Please try again.',
-            ),
-          );
-          return;
+        const membership$ = new ReplaySubject<MembershipState>();
+        membershipSubscription = standaloneClient
+          .eventsObservable()
+          .pipe(
+            map((event) => {
+              if (
+                'state_key' in event &&
+                isValidRoomMemberStateEvent(event) &&
+                event.state_key === matrixCredentials.userId &&
+                event.room_id === roomId
+              ) {
+                return event.content.membership;
+              }
+
+              return undefined;
+            }),
+            filter(isDefined),
+          )
+          .subscribe(membership$);
+
+        await matrixClient.startClient();
+
+        await standaloneClient.knockRoom(roomId);
+
+        const membership = await firstValueFrom(
+          membership$.pipe(
+            filter((m) => m === 'invite' || m === 'leave' || m === 'ban'),
+            timeout({ first: 30_000 }),
+          ),
+        );
+
+        if (membership !== 'invite') {
+          throw new Error(`Knock was not accepted: ${membership}`);
         }
 
-        application.getCredentials().setMatrixCredentials(matrixCredentials);
-        await application.attemptStartFromStoredSession(
-          async (matrixClient) => {
-            await matrixClient.knockRoom(roomId);
-
-            const selectInvite = makeSelectMembership(
-              matrixCredentials.userId,
-              roomId,
-              'invite',
-            );
-            await waitForSelector(store, selectInvite);
-
-            await matrixClient.joinRoom(roomId);
-
-            const selectJoin = makeSelectMembership(
-              matrixCredentials.userId,
-              roomId,
-              'join',
-            );
-            await waitForSelector(store, selectJoin);
-          },
-        );
+        await standaloneClient.joinRoom(roomId);
       } catch (error) {
-        application.getCredentials().deleteMatrixCredentials();
         console.error('Join as guest failed', error);
+        setIsJoining(false);
         setGuestMessage(
           t(
             'login.guestJoinFailed',
             'Failed to join as guest. Please try again.',
           ),
         );
+        return;
       } finally {
+        matrixClient?.stopClient();
+        membershipSubscription?.unsubscribe();
+      }
+
+      try {
+        application.getCredentials().setMatrixCredentials(matrixCredentials);
+        await application.attemptStartFromStoredSession(async () => {
+          const selectJoin = makeSelectMembership(
+            matrixCredentials.userId,
+            roomId,
+            'join',
+          );
+          await waitForSelector(store, selectJoin);
+        });
         setIsJoining(false);
+      } catch (error) {
+        application.getCredentials().deleteMatrixCredentials();
+        console.error('Join as guest failed', error);
+        setIsJoining(false);
+        setGuestMessage(
+          t(
+            'login.guestJoinFailed',
+            'Failed to join as guest. Please try again.',
+          ),
+        );
+        return;
       }
     },
     [store, application, roomId, staticServerName, guestDisplayName, t],

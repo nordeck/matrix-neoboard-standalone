@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -168,7 +168,7 @@ export class Application {
    * lifecycle state change to "loggedIn"
    */
   public async attemptStartFromStoredSession(
-    setup?: (matrixClient: MatrixClient) => Promise<void>,
+    setup?: () => Promise<void>,
   ): Promise<boolean> {
     const matrixCredentials = this.credentials.getMatrixCredentials();
 
@@ -191,7 +191,7 @@ export class Application {
     this.resolveStandaloneApi(standaloneApi);
 
     if (setup) {
-      await setup(matrixClient);
+      await setup();
     }
 
     this.state.next({

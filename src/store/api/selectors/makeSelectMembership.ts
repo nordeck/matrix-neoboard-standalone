@@ -27,8 +27,13 @@ import { selectAllRoomMemberEventEntities } from '../roomMemberApi';
 export function makeSelectMembership(
   userId: string,
   roomId: string,
-  membership: MembershipState,
+  membership: MembershipState | ((membership: MembershipState) => boolean),
 ): (state: RootState) => StateEvent<RoomMemberStateEventContent> | undefined {
+  const membershipPredicate: (value: MembershipState) => boolean =
+    typeof membership === 'function'
+      ? membership
+      : (value) => value === membership;
+
   return createSelector(
     selectAllRoomMemberEventEntities,
     (roomMemberEvents): StateEvent<RoomMemberStateEventContent> | undefined => {
@@ -36,7 +41,7 @@ export function makeSelectMembership(
         (event) =>
           event.state_key === userId &&
           event.room_id === roomId &&
-          event.content.membership === membership,
+          membershipPredicate(event.content.membership),
       );
     },
   );

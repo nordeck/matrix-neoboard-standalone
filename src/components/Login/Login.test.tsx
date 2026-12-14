@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -195,6 +195,24 @@ describe('<Login />', () => {
       switch (name) {
         case 'REACT_APP_HOMESERVER':
           return homeserverUrl;
+        default:
+          return defaultValue;
+      }
+    });
+    setRedirectPath(`/board/${roomId}`);
+
+    render(<Login />, { wrapper: Wrapper });
+
+    expect(
+      screen.queryByRole('button', { name: 'Join as guest' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should not show the guest login if homeserver is not configured', () => {
+    vi.mocked(getEnvironment).mockImplementation((name, defaultValue) => {
+      switch (name) {
+        case 'REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN':
+          return 'false';
         default:
           return defaultValue;
       }

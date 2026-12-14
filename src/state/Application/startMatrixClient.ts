@@ -38,7 +38,7 @@ export async function startMatrixClient(
     return undefined;
   }
 
-  const matrixClient = await createMatrixClient(
+  const matrixClient = createMatrixClient(
     matrixCredentials,
     oidcCredentials?.clientId,
     (tokens) => credentials.updateAccessTokens(tokens),
@@ -55,9 +55,10 @@ export async function startMatrixClient(
       // Clear the persisted credentials.
       localStorage.removeItem(oidcCredentialsStorageKey);
       localStorage.removeItem(matrixCredentialsStorageKey);
-    }
 
-    throw error; // Re-throw the error
+      // Re-throw the error.
+      throw error;
+    }
   }
 
   const initialSyncPromise = new Promise((resolve) => {

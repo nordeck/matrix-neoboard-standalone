@@ -9,24 +9,23 @@
   },
   "accessTypeSelect": {
     "anyone": {
-      "description": "",
-      "text": ""
+      "description": "Wer den Link hat, kann beitreten",
+      "text": "Alle"
     },
-    "label": "",
+    "label": "Zugriffsart",
     "private": {
-      "description": "",
-      "text": ""
+      "description": "Nur eingeladene Personen können beitreten",
+      "text": "Privat"
     }
   },
   "app": {
     "cancel": "Abbrechen"
   },
   "boardGetAccess": {
-    "getAccess": "",
-    "getAccessFailed": "",
-    "getAccessFailed_joinFail": "",
-    "getAccessFailed_knockFail": "",
-    "title": ""
+    "getAccess": "Zugriff anfordern",
+    "getAccessFailed_joinFail": "Kein Zugriff auf das Board möglich: Beitritt fehlgeschlagen.",
+    "getAccessFailed_knockFail": "Kein Zugriff auf das Board möglich: Beitrittsanfrage fehlgeschlagen.",
+    "title": "Zugriff auf das Board anfordern:"
   },
   "boardInvite": {
     "invitedBy": "Eingeladen von",
@@ -119,7 +118,7 @@
       "placeholder": "z.B. matrix.org"
     },
     "joinAsGuest": "Als Gast beitreten",
-    "joiningAsGuest": "Beitreten...",
+    "joiningAsGuest": "Beitreten…",
     "lead": "NeoBoard ist eine Whiteboard-App, die sich für kreative Präsentationen, detaillierte Diagramme und die Durchführung produktiver Meetings eignet.",
     "subtitle": "Visuelle Zusammenarbeit für Teams",
     "title": "NeoBoard"
