@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Nordeck IT + Consulting GmbH
+ * Copyright 2025-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -37,7 +37,7 @@ import loglevel from 'loglevel';
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useAppDispatch } from '../../store';
+import { roomCreateApi, roomJoinRulesApi, useAppDispatch } from '../../store';
 import { useSaveOnLeave } from '../LoggedInLayout/useSaveOnLeave.tsx';
 import { useOpenedRoomId } from '../RoomIdProvider';
 import { SnapshotLoadStateDialog } from '../SnapshotLoadStateDialog/SnapshotLoadStateDialog';
@@ -68,6 +68,16 @@ export const BoardView = () => {
     );
     dispatch(
       whiteboardApi.endpoints.getWhiteboards.initiate(undefined, {
+        forceRefetch: true,
+      }),
+    );
+    dispatch(
+      roomCreateApi.endpoints.getAllRoomCreateEvents.initiate(undefined, {
+        forceRefetch: true,
+      }),
+    );
+    dispatch(
+      roomJoinRulesApi.endpoints.getAllRoomJoinRulesEvents.initiate(undefined, {
         forceRefetch: true,
       }),
     );

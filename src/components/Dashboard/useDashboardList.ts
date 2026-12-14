@@ -124,6 +124,7 @@ function mapWhiteboardToDashboardItem(
       whiteboard.powerLevels,
       whiteboard.roomCreateEvent,
       userId,
+      undefined,
     ),
     preview: whiteboard.preview ?? '',
     users: calculateWhiteboardUserlist(whiteboard.powerLevels),

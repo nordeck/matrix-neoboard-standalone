@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -63,6 +63,15 @@ describe('Credentials', () => {
       expect(localStorage.getItem(matrixCredentialsStorageKey)).toEqual(
         JSON.stringify(matrixCredentials),
       );
+    });
+  });
+
+  describe('removeMatrixCredentials', () => {
+    it('should delete matrix credentials', () => {
+      credentials.setMatrixCredentials(matrixCredentials);
+      credentials.deleteMatrixCredentials();
+      expect(credentials.getMatrixCredentials()).toBe(null);
+      expect(localStorage.getItem(matrixCredentialsStorageKey)).toBeNull();
     });
   });
 

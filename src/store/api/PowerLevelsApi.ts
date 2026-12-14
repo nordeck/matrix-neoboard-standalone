@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -92,7 +92,9 @@ export const { useGetAllPowerLevelsEventsQuery } = powerLevelsApi;
 
 const getPowerLevelsEventsSelectors =
   powerLevelsApi.endpoints.getAllPowerLevelsEvents.select();
-export const { selectEntities: selectAllPowerLevelsEventEntities } =
-  powerLevelsEventEntityAdapter.getSelectors((rootState: RootState) => {
-    return getPowerLevelsEventsSelectors(rootState).data ?? adapterInitialState;
-  });
+export const {
+  selectById: selectRoomPowerLevelsEventByRoomId,
+  selectEntities: selectAllPowerLevelsEventEntities,
+} = powerLevelsEventEntityAdapter.getSelectors((rootState: RootState) => {
+  return getPowerLevelsEventsSelectors(rootState).data ?? adapterInitialState;
+});

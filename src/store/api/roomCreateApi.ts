@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -91,7 +91,9 @@ export const roomCreateApi = neoboardBaseApi.injectEndpoints({
 
 const getRoomCreateEventsSelectors =
   roomCreateApi.endpoints.getAllRoomCreateEvents.select();
-export const { selectEntities: selectAllRoomCreateEventEntities } =
-  roomCreateEventEntityAdapter.getSelectors((rootState: RootState) => {
-    return getRoomCreateEventsSelectors(rootState).data ?? adapterInitialState;
-  });
+export const {
+  selectById: selectRoomCreateEventByRoomId,
+  selectEntities: selectAllRoomCreateEventEntities,
+} = roomCreateEventEntityAdapter.getSelectors((rootState: RootState) => {
+  return getRoomCreateEventsSelectors(rootState).data ?? adapterInitialState;
+});

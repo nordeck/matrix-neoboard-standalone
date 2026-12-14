@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -20,3 +20,4 @@ export * from './client';
 export { StandaloneApiImpl } from './StandaloneApiImpl';
 export { StandaloneWidgetApiImpl } from './StandaloneWidgetApiImpl';
 export type { StandaloneApi, StandaloneWidgetApi } from './types';
+export { isDefined } from './utils';

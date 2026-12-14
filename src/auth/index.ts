@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Nordeck IT + Consulting GmbH
+ * Copyright 2025-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -15,8 +15,9 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
+export { discoverHomeserverUrl } from './discoverHomeserverUrl';
 export * from './legacy';
 export * from './oidc';
 export { startLoginFlow } from './startLoginFlow';
-export { matrixCredentialsSchema } from './types';
+export { isValidMatrixCredentials, matrixCredentialsSchema } from './types';
 export type { MatrixCredentials } from './types';

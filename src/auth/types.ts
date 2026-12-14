@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Nordeck IT + Consulting GmbH
+ * Copyright 2025-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -37,3 +37,9 @@ export const matrixCredentialsSchema = Joi.object({
   deviceId: Joi.string().required(),
   userId: Joi.string().required(),
 }).unknown(true); // allow extra fields for backward compatibility
+
+export function isValidMatrixCredentials(
+  data: unknown,
+): data is MatrixCredentials {
+  return !matrixCredentialsSchema.validate(data).error;
+}

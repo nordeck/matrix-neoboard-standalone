@@ -17,10 +17,13 @@
  */
 
 export { formatTimeAgo } from './formatTimeAgo';
+export { getBotUserId } from './getBotUserId';
 export { getDocumentTitle } from './getDocumentTitle';
 export { getEnvironmentAppearance } from './getEnvironmentAppearance';
 export { getEnvironmentUrl } from './getEnvironmentUrl';
 export { isLastViewEnabled } from './isLastViewEnabled';
+export { isSkipGuestLogin } from './isSkipGuestLogin';
+export { isSkipUserLogin } from './isSkipUserLogin';
 export { isValidServerName } from './isValidServerName';
 export { isValidUrl } from './isValidUrl';
 export { setLocale } from './locale';

@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -17,6 +17,7 @@
  */
 
 import {
+  MembershipState,
   PowerLevelsStateEvent,
   RoomEvent,
   StateEvent,
@@ -24,9 +25,16 @@ import {
   ToDeviceMessageEvent,
   WidgetApi,
 } from '@matrix-widget-toolkit/api';
-import { ICreateRoomOpts, IJoinRoomOpts, Room } from 'matrix-js-sdk';
+import {
+  ICreateRoomOpts,
+  IJoinRoomOpts,
+  KnockRoomOpts,
+  Room,
+} from 'matrix-js-sdk';
 import { Symbols, UpdateDelayedEventAction } from 'matrix-widget-api';
 import { Observable } from 'rxjs';
+import { JoinRule } from '../../../model';
+
 /**
  * User Data of a matrix user.
  */
@@ -34,6 +42,17 @@ export type IUser = {
   user_id: string;
   display_name?: string;
   avatar_url?: string;
+};
+
+type SummaryJoinRule = JoinRule | 'private';
+
+/**
+ * The room summary. It currently contains only the fields that are used.
+ */
+export type IRoomSummary = {
+  join_rule?: SummaryJoinRule;
+  membership: MembershipState;
+  name?: string;
 };
 
 /**
@@ -67,12 +86,28 @@ export type StandaloneClient = Pick<
   invite(roomId: string, userId: string): Promise<void>;
 
   /**
+   * Kick a user from the room.
+   *
+   * @param roomId - The room id to invite the user to.
+   * @param userId - The user id to invite.
+   * @param reason - The reason.
+   */
+  kick(roomId: string, userId: string, reason?: string): Promise<void>;
+
+  /**
    * Search for users in the user directory.
    *
    * @param searchTerm - The search term to search for.
    * @param limit - The maximum number of users to return.
    */
   searchUsers(searchTerm: string, limit?: number): Promise<IUser[]>;
+
+  /**
+   * Fetches the summary of the room.
+   * @param roomIdOrAlias - The ID or alias of the room to get the summary of.
+   * @param via - The servers to attempt to request the summary from, when the local server cannot generate it
+   */
+  getRoomSummary(roomIdOrAlias: string, via?: string[]): Promise<IRoomSummary>;
 
   /**
    * Creates a new room
@@ -86,6 +121,11 @@ export type StandaloneClient = Pick<
    * @param options - Options to create a room
    */
   joinRoom(roomId: string, options?: IJoinRoomOpts): Promise<Room>;
+
+  knockRoom(
+    roomId: string,
+    options?: KnockRoomOpts,
+  ): Promise<{ room_id: string }>;
 
   /**
    * Leave a room

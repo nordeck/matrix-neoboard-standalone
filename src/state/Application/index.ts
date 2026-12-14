@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -18,5 +18,6 @@
 
 export { Application } from './Application';
 export type { LifecycleState } from './Application';
+export { createMatrixClient } from './createMatrixClient';
 export { MatrixClientProvider, useMatrixClient } from './MatrixClientContext';
 export { useApplicationState } from './useApplicationState';

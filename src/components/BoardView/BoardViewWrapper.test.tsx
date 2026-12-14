@@ -17,14 +17,20 @@
  */
 
 import {
+  RoomMemberStateEventContent,
+  StateEvent,
+} from '@matrix-widget-toolkit/api';
+import {
   mockRoomMember,
   mockRoomName,
   mockWhiteboard,
 } from '@nordeck/matrix-neoboard-react-sdk/src/lib/testUtils/matrixTestUtils';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ComponentType, PropsWithChildren, useState } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
+import { ReplaySubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockLoggedInApis } from '../../lib/testUtils';
 import { LoggedInProvider } from '../../state';
@@ -44,6 +50,7 @@ const roomId = '!room-id:example.com';
 const userId = '@alice:example.com';
 
 let standaloneClient: MockedStandaloneClient;
+let eventsSubject: ReplaySubject<StateEvent<RoomMemberStateEventContent>>;
 
 describe('<BoardViewWrapper />', () => {
   let Wrapper: ComponentType<PropsWithChildren<{}>>;
@@ -53,6 +60,8 @@ describe('<BoardViewWrapper />', () => {
     localStorage.clear();
 
     standaloneClient = mockStandaloneClient();
+    eventsSubject = new ReplaySubject();
+    standaloneClient.eventsObservable.mockReturnValue(eventsSubject);
     const { standaloneApi, widgetApi, loggedInState } = mockLoggedInApis({
       userId,
       roomId,
@@ -171,5 +180,58 @@ describe('<BoardViewWrapper />', () => {
     expect(
       await screen.findByText(/You have been invited to the following board/),
     ).toBeInTheDocument();
+  });
+
+  it('should render board get access if room summary join_rule is knock', async () => {
+    standaloneClient.getRoomSummary.mockResolvedValue({
+      join_rule: 'knock',
+      membership: 'knock',
+      name: 'Test Board',
+    });
+
+    render(<BoardViewWrapper />, { wrapper: Wrapper });
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Request access to the board:',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Test Board' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should keep rendering board get access view when knock and invite', async () => {
+    standaloneClient.getRoomSummary.mockResolvedValue({
+      join_rule: 'knock',
+      membership: 'leave',
+      name: 'Test Board',
+    });
+
+    render(<BoardViewWrapper />, { wrapper: Wrapper });
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Get access' }),
+    );
+
+    eventsSubject.next(
+      mockRoomMember({
+        state_key: userId,
+        content: { membership: 'invite' },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(standaloneClient.joinRoom).toHaveBeenCalledWith(roomId);
+    });
+
+    expect(
+      screen.queryByText(/You have been invited to the following board/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Request access to the board:' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Board not found')).not.toBeInTheDocument();
+    expect(standaloneClient.getRoomSummary).toHaveBeenCalledTimes(1);
   });
 });
