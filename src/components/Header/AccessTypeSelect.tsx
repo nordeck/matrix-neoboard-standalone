@@ -16,9 +16,11 @@
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import MeetingRoomOutlinedIcon from '@mui/icons-material/MeetingRoomOutlined';
 import {
+  CircularProgress,
   FormControl,
   InputLabel,
   ListItemIcon,
@@ -32,14 +34,18 @@ import { TFunction } from 'i18next';
 import { Dispatch, ReactElement, useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type AccessType = 'private' | 'anyone';
+export type AccessType = 'private' | 'anyone' | 'custom';
 
 export function AccessTypeSelect({
   accessType,
   onChange,
+  disabled,
+  loading,
 }: {
   accessType: AccessType;
   onChange: Dispatch<AccessType>;
+  disabled?: boolean;
+  loading?: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -52,17 +58,23 @@ export function AccessTypeSelect({
   );
 
   const selectInputLabelId = useId();
+  const selectInputDescriptionId = useId();
   const selectId = useId();
 
   return (
-    <FormControl>
+    <FormControl disabled={disabled}>
       <InputLabel id={selectInputLabelId} sx={visuallyHidden}>
         {t('accessTypeSelect.label', 'Access type')}
+      </InputLabel>
+
+      <InputLabel aria-hidden id={selectInputDescriptionId} sx={visuallyHidden}>
+        {itemDescription(accessType, t)}
       </InputLabel>
 
       <Select
         id={selectId}
         labelId={selectInputLabelId}
+        aria-describedby={selectInputDescriptionId}
         sx={{
           '& .MuiSelect-select': {
             display: 'flex',
@@ -77,15 +89,30 @@ export function AccessTypeSelect({
         }}
         value={accessType}
         onChange={handleOnChange}
+        SelectDisplayProps={{ 'aria-busy': loading ? true : undefined }}
         renderValue={(value) => (
           <>
-            <ListItemIcon>{itemIcon(value)}</ListItemIcon>
+            <ListItemIcon>
+              {loading ? (
+                <CircularProgress
+                  size={16}
+                  color="inherit"
+                  aria-label={t(
+                    'accessTypeSelect.changingAccessType',
+                    'Changing access type',
+                  )}
+                />
+              ) : (
+                itemIcon(value)
+              )}
+            </ListItemIcon>
             <ListItemText primary={itemText(value, t)} />
           </>
         )}
       >
         {renderMenuItem('private', selectId, t)}
         {renderMenuItem('anyone', selectId, t)}
+        {accessType === 'custom' && renderMenuItem('custom', selectId, t)}
       </Select>
     </FormControl>
   );
@@ -125,6 +152,8 @@ function itemIcon(accessType: AccessType): ReactElement {
       return <LockOutlinedIcon fontSize="small" />;
     case 'anyone':
       return <MeetingRoomOutlinedIcon fontSize="small" />;
+    case 'custom':
+      return <BuildOutlinedIcon fontSize="small" />;
   }
 }
 
@@ -134,6 +163,8 @@ function itemText(accessType: AccessType, t: TFunction): string {
       return t('accessTypeSelect.private.text', 'Private');
     case 'anyone':
       return t('accessTypeSelect.anyone.text', 'Anyone');
+    case 'custom':
+      return t('accessTypeSelect.custom.text', 'Custom');
   }
 }
 
@@ -149,5 +180,7 @@ function itemDescription(accessType: AccessType, t: TFunction): string {
         'accessTypeSelect.anyone.description',
         'Anyone with the link can join',
       );
+    case 'custom':
+      return t('accessTypeSelect.custom.description', 'A custom setup');
   }
 }

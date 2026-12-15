@@ -12,6 +12,11 @@
       "description": "Anyone with the link can join",
       "text": "Anyone"
     },
+    "changingAccessType": "Changing access type",
+    "custom": {
+      "description": "A custom setup",
+      "text": "Custom"
+    },
     "label": "Access type",
     "private": {
       "description": "Only invited people can join",
