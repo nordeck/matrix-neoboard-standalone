@@ -44,6 +44,7 @@ describe('<BoardGetAccess/>', () => {
   let standaloneClient: MockedStandaloneClient;
   let eventsSubject: Subject<StateEvent<RoomMemberStateEventContent>>;
   let Wrapper: ComponentType<PropsWithChildren>;
+  let initializeStorePromise: Promise<void>;
 
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -66,7 +67,7 @@ describe('<BoardGetAccess/>', () => {
           standaloneApi,
           widgetApi,
         });
-        initializeStore(store);
+        initializeStorePromise = initializeStore(store);
         return store;
       });
 
@@ -85,6 +86,7 @@ describe('<BoardGetAccess/>', () => {
       <BoardGetAccess
         roomId={roomId}
         roomName="Test Board"
+        membership="leave"
         onKnockRoom={onKnockRoom}
       />,
       {
@@ -107,6 +109,7 @@ describe('<BoardGetAccess/>', () => {
       <BoardGetAccess
         roomId={roomId}
         roomName="Test Board"
+        membership="leave"
         onKnockRoom={onKnockRoom}
       />,
       {
@@ -134,11 +137,92 @@ describe('<BoardGetAccess/>', () => {
     expect(screen.getByRole('button', { name: 'Get access' })).toBeDisabled();
   });
 
+  it('should be able to retry get access if first join fails', async () => {
+    render(
+      <BoardGetAccess
+        roomId={roomId}
+        roomName="Test Board"
+        membership="leave"
+        onKnockRoom={onKnockRoom}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    standaloneClient.joinRoom.mockRejectedValueOnce(new Error());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Get access' }));
+    eventsSubject.next(
+      mockRoomMember({ state_key: userId, content: { membership: 'invite' } }),
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(
+      within(alert).getByText('Cannot access the board: join failed.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Get access' })).toBeEnabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Get access' }));
+
+    await waitFor(() => {
+      expect(standaloneClient.joinRoom).toHaveBeenCalledTimes(2);
+    });
+    expect(standaloneClient.knockRoom).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('should render loading state if membership is knock', async () => {
+    render(
+      <BoardGetAccess
+        roomId={roomId}
+        roomName="Test Board"
+        membership="knock"
+        onKnockRoom={onKnockRoom}
+      />,
+      {
+        wrapper: Wrapper,
+      },
+    );
+
+    expect(screen.getByRole('button', { name: 'Get access' })).toBeDisabled();
+  });
+
+  it('should join if membership is knock and invite is received', async () => {
+    render(
+      <BoardGetAccess
+        roomId={roomId}
+        roomName="Test Board"
+        membership="knock"
+        onKnockRoom={onKnockRoom}
+      />,
+      {
+        wrapper: Wrapper,
+      },
+    );
+
+    expect(screen.getByRole('button', { name: 'Get access' })).toBeDisabled();
+
+    await initializeStorePromise;
+
+    eventsSubject.next(
+      mockRoomMember({
+        state_key: userId,
+        content: { membership: 'invite' },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(standaloneClient.joinRoom).toHaveBeenCalledWith(roomId);
+    });
+
+    expect(screen.getByRole('button', { name: 'Get access' })).toBeDisabled();
+  });
+
   it('should handle errors when cannot knock', async () => {
     render(
       <BoardGetAccess
         roomId={roomId}
         roomName="Test Board"
+        membership="leave"
         onKnockRoom={onKnockRoom}
       />,
       {
@@ -165,6 +249,7 @@ describe('<BoardGetAccess/>', () => {
       <BoardGetAccess
         roomId={roomId}
         roomName="Test Board"
+        membership="leave"
         onKnockRoom={onKnockRoom}
       />,
       {
@@ -190,7 +275,7 @@ describe('<BoardGetAccess/>', () => {
       expect(standaloneClient.joinRoom).toHaveBeenCalledWith(roomId);
     });
 
-    const alert = screen.getByRole('alert');
+    const alert = await screen.findByRole('alert');
     expect(
       within(alert).getByText('Cannot access the board: join failed.'),
     ).toBeInTheDocument();
