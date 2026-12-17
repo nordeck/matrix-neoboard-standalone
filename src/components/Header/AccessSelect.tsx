@@ -16,7 +16,12 @@
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useCallback, useMemo } from 'react';
+import {
+  isValidRoomMemberStateEvent,
+  STATE_EVENT_ROOM_MEMBER,
+} from '@matrix-widget-toolkit/api';
+import { useCallback, useMemo, useState } from 'react';
+import { useStore } from 'react-redux';
 import { getBotUserId } from '../../lib';
 import {
   JoinRule,
@@ -26,22 +31,26 @@ import {
 import { useLoggedIn } from '../../state';
 import {
   makeSelectMembership,
+  RootState,
   selectRoomJoinRulesById,
   useAppSelector,
   usePowerLevels,
+  waitForSelector,
 } from '../../store';
 import { AccessType, AccessTypeSelect } from './AccessTypeSelect';
 
 export function AccessSelect({ roomId }: { roomId: string }) {
+  const store = useStore<RootState>();
   const { standaloneClient, userId } = useLoggedIn();
   const botUserId = getBotUserId();
   const { canChangeAccess } = usePowerLevels({ roomId, userId, botUserId });
+  const [isChanging, setIsChanging] = useState(false);
 
   const joinRule: JoinRule | undefined = useAppSelector(
     (state) => selectRoomJoinRulesById(state, roomId)?.content.join_rule,
   );
 
-  const selectMembership = useMemo(() => {
+  const selectBotMembership = useMemo(() => {
     if (!botUserId) {
       return () => undefined;
     }
@@ -52,56 +61,121 @@ export function AccessSelect({ roomId }: { roomId: string }) {
       (membership) => membership === 'invite' || membership === 'join',
     );
   }, [botUserId, roomId]);
-  const botMember = useAppSelector((state) => selectMembership(state));
-  const isBotMember = botMember !== undefined;
+  const isBotMember = useAppSelector(selectBotMembership) !== undefined;
 
   const handleChange = useCallback(
     async (accessType: AccessType) => {
-      if (!botUserId) {
+      const newJoinRule = getJoinRule(accessType);
+      if (!botUserId || !newJoinRule) {
         return;
       }
-      if (accessType === 'anyone' && !isBotMember) {
-        await standaloneClient.invite(roomId, botUserId);
-      } else if (accessType === 'private' && isBotMember) {
-        await standaloneClient.kick(roomId, botUserId);
+
+      setIsChanging(true);
+      try {
+        if (accessType === 'anyone' && !isBotMember) {
+          const botRoomMemberEvents = await standaloneClient.receiveStateEvents(
+            STATE_EVENT_ROOM_MEMBER,
+            {
+              roomIds: [roomId],
+              stateKey: botUserId,
+            },
+          );
+
+          const isBotBanned = botRoomMemberEvents
+            .filter(isValidRoomMemberStateEvent)
+            .some((e) => e.content.membership === 'ban');
+
+          if (isBotBanned) {
+            await standaloneClient.unban(roomId, botUserId);
+          }
+          await standaloneClient.invite(roomId, botUserId);
+        }
+
+        if (newJoinRule !== joinRule) {
+          const roomJoinRules: RoomJoinRules = {
+            join_rule: newJoinRule,
+          };
+          await standaloneClient.sendStateEvent(
+            STATE_EVENT_ROOM_JOIN_RULES,
+            '',
+            roomJoinRules,
+            roomId,
+          );
+        }
+
+        if (accessType === 'private' && isBotMember) {
+          await standaloneClient.kick(roomId, botUserId);
+        }
+
+        // wait for the changes to be applied to the store
+        await waitForSelector(
+          store,
+          (state) => {
+            const currentJoinRule = selectRoomJoinRulesById(state, roomId)
+              ?.content.join_rule;
+            if (!currentJoinRule) {
+              return undefined;
+            }
+
+            const currentAccessType = getAccessType(
+              currentJoinRule,
+              selectBotMembership(state) !== undefined,
+            );
+            return currentAccessType === accessType ? true : undefined;
+          },
+          { timeout: 1_000 },
+        );
+      } catch (error) {
+        console.error('Failed to change access type', error);
+      } finally {
+        setIsChanging(false);
       }
-      const roomJoinRules: RoomJoinRules = {
-        join_rule: getJoinRule(accessType),
-      };
-      await standaloneClient.sendStateEvent(
-        STATE_EVENT_ROOM_JOIN_RULES,
-        '',
-        roomJoinRules,
-        roomId,
-      );
     },
-    [standaloneClient, roomId, botUserId, isBotMember],
+    [
+      standaloneClient,
+      roomId,
+      botUserId,
+      isBotMember,
+      joinRule,
+      store,
+      selectBotMembership,
+    ],
   );
 
-  const accessType = getAccessType(joinRule);
-  if (!accessType || !canChangeAccess) {
+  if (!joinRule || !botUserId) {
     return null;
   }
 
-  return <AccessTypeSelect accessType={accessType} onChange={handleChange} />;
+  const accessType = getAccessType(joinRule, isBotMember);
+
+  return (
+    <AccessTypeSelect
+      accessType={accessType}
+      onChange={handleChange}
+      disabled={!canChangeAccess || isChanging}
+      loading={isChanging}
+    />
+  );
 }
 
-function getAccessType(joinRule: JoinRule | undefined): AccessType | undefined {
+function getAccessType(joinRule: JoinRule, isBotMember: boolean): AccessType {
   switch (joinRule) {
     case 'invite':
       return 'private';
     case 'knock':
-      return 'anyone';
+      return isBotMember ? 'anyone' : 'custom';
     default:
-      return undefined;
+      return 'custom';
   }
 }
 
-function getJoinRule(accessType: AccessType): JoinRule {
+function getJoinRule(accessType: AccessType): JoinRule | undefined {
   switch (accessType) {
     case 'private':
       return 'invite';
     case 'anyone':
       return 'knock';
+    default:
+      return undefined;
   }
 }

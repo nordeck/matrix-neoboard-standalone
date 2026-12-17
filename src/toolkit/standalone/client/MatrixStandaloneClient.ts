@@ -135,6 +135,10 @@ export class MatrixStandaloneClient implements StandaloneClient {
     return await this.matrixClient.leave(roomId);
   }
 
+  async unban(roomId: string, userId: string): Promise<{}> {
+    return await this.matrixClient.unban(roomId, userId);
+  }
+
   eventsObservable(): Observable<RoomEvent | StateEvent> {
     return this.events$;
   }
