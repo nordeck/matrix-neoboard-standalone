@@ -102,8 +102,10 @@ export const BoardView = () => {
         try {
           await persist(whiteboard);
         } catch (error) {
+          // The board is already gone, so the user can't be asked to leave
+          // anyway. Destroy the whiteboard regardless, so that it doesn't keep
+          // running in the background.
           console.error('Error persisting whiteboard:', error);
-          return;
         }
       }
       clearWhiteboard();

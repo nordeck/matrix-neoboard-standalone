@@ -17,9 +17,14 @@
  */
 
 import {
+  deleteDocumentCache,
+  WhiteboardInstance,
+} from '@nordeck/matrix-neoboard-react-sdk';
+import {
   ClientEvent,
   ClientEventHandlerMap,
   MatrixClient,
+  MatrixError,
   SyncState,
 } from 'matrix-js-sdk';
 import {
@@ -31,6 +36,7 @@ import {
   MockInstance,
   vi,
 } from 'vitest';
+import { mockWhiteboardManager } from '../../lib/test';
 import {
   mockMatrixCredentials,
   mockOidcCredentials,
@@ -56,6 +62,11 @@ vi.mock('matrix-js-sdk', async () => ({
 vi.mock('@matrix-widget-toolkit/mui', async () => ({
   ...(await vi.importActual('@matrix-widget-toolkit/mui')),
   getEnvironment: vi.fn(),
+}));
+
+vi.mock('@nordeck/matrix-neoboard-react-sdk', async () => ({
+  ...(await vi.importActual('@nordeck/matrix-neoboard-react-sdk')),
+  deleteDocumentCache: vi.fn(),
 }));
 
 vi.mock('../../auth', async () => ({
@@ -125,6 +136,8 @@ describe('Application', () => {
       (_, defaultValue) => defaultValue,
     );
 
+    vi.mocked(deleteDocumentCache).mockReset().mockResolvedValue();
+
     application = new Application();
   });
 
@@ -134,6 +147,56 @@ describe('Application', () => {
     fetch.resetMocks();
     localStorage.clear();
   });
+
+  /**
+   * Start the application logged in from a stored session
+   */
+  async function startLoggedIn(): Promise<void> {
+    localStorage.setItem(
+      oidcCredentialsStorageKey,
+      JSON.stringify(oidcCredentials),
+    );
+    localStorage.setItem(
+      matrixCredentialsStorageKey,
+      JSON.stringify(matrixCredentials),
+    );
+
+    vi.mocked(clientMock).once.mockImplementationOnce((event, listener) => {
+      if (event === ClientEvent.Sync) {
+        (listener as ClientEventHandlerMap[ClientEvent.Sync])(
+          SyncState.Prepared,
+          null,
+        );
+      }
+      return clientMock;
+    });
+
+    await application.start();
+
+    expect(application.getStateSubject().getValue().lifecycleState).toBe(
+      'loggedIn',
+    );
+  }
+
+  /**
+   * Create a whiteboard manager with an active whiteboard instance, that is
+   * cleared when the application switches to "loggedOut", like the board does
+   * when it unmounts.
+   */
+  function mockWhiteboardManagerWithOpenBoard() {
+    const whiteboard = {
+      persist: vi.fn().mockResolvedValue(undefined),
+    } as unknown as WhiteboardInstance;
+    const whiteboardManager = mockWhiteboardManager(whiteboard);
+
+    application.getStateSubject().subscribe(({ lifecycleState }) => {
+      if (lifecycleState === 'loggedOut') {
+        whiteboardManager.activeWhiteboardSubject.next(undefined);
+      }
+    });
+
+    return { whiteboard, whiteboardManager };
+  }
 
   it('should be logged out if there is no stored session nor a OIDC login to complete', async () => {
     await application.start();
@@ -406,5 +469,80 @@ describe('Application', () => {
     application.destroy('https://id.example.com/logout');
 
     expect(window.location.href).toBe('https://id.example.com/logout');
+  });
+
+  it('should delete the document cache if the stored session is no longer valid', async () => {
+    vi.mocked(console.warn).mockImplementation(() => {});
+    localStorage.setItem(
+      oidcCredentialsStorageKey,
+      JSON.stringify(oidcCredentials),
+    );
+    localStorage.setItem(
+      matrixCredentialsStorageKey,
+      JSON.stringify(matrixCredentials),
+    );
+    vi.mocked(clientMock.whoami).mockRejectedValue(
+      new MatrixError({ errcode: 'M_UNKNOWN_TOKEN' }),
+    );
+
+    await application.start();
+
+    expect(application.getStateSubject().getValue().lifecycleState).toBe(
+      'notLoggedIn',
+    );
+    expect(localStorage.getItem(oidcCredentialsStorageKey)).toBeNull();
+    expect(localStorage.getItem(matrixCredentialsStorageKey)).toBeNull();
+    expect(deleteDocumentCache).toHaveBeenCalledTimes(1);
+  });
+
+  describe('logout', () => {
+    it('should save the whiteboard, end the session and delete the document cache', async () => {
+      await startLoggedIn();
+      const { whiteboard, whiteboardManager } =
+        mockWhiteboardManagerWithOpenBoard();
+
+      await application.logout(whiteboardManager);
+
+      expect(application.getStateSubject().getValue().lifecycleState).toBe(
+        'loggedOut',
+      );
+      expect(whiteboard.persist).toHaveBeenCalledTimes(1);
+      expect(clientMock.stopClient).toHaveBeenCalledTimes(1);
+      expect(application.getCredentials().getMatrixCredentials()).toBeNull();
+      expect(application.getCredentials().getOidcCredentials()).toBeNull();
+      expect(localStorage.getItem(oidcCredentialsStorageKey)).toBeNull();
+      expect(localStorage.getItem(matrixCredentialsStorageKey)).toBeNull();
+      expect(deleteDocumentCache).toHaveBeenCalledTimes(1);
+
+      // Save the whiteboard while the session is still running
+      expect(
+        vi.mocked(whiteboard.persist).mock.invocationCallOrder[0],
+      ).toBeLessThan(
+        vi.mocked(clientMock.stopClient).mock.invocationCallOrder[0],
+      );
+    });
+
+    it('should wait until the whiteboard is destroyed before deleting the document cache', async () => {
+      await startLoggedIn();
+      const whiteboard = {
+        persist: vi.fn().mockResolvedValue(undefined),
+      } as unknown as WhiteboardInstance;
+      const whiteboardManager = mockWhiteboardManager(whiteboard);
+
+      const logoutPromise = application.logout(whiteboardManager);
+
+      await vi.waitFor(() => {
+        expect(application.getStateSubject().getValue().lifecycleState).toBe(
+          'loggedOut',
+        );
+      });
+      expect(deleteDocumentCache).not.toHaveBeenCalled();
+
+      // The board unmounts and destroys the whiteboard instance
+      whiteboardManager.activeWhiteboardSubject.next(undefined);
+      await logoutPromise;
+
+      expect(deleteDocumentCache).toHaveBeenCalledTimes(1);
+    });
   });
 });

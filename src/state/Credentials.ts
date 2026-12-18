@@ -73,6 +73,15 @@ export class Credentials {
   }
 
   /**
+   * Delete the OIDC and Matrix credentials, both in memory and in
+   * localStorage.
+   */
+  public clear(): void {
+    this.deleteOidcCredentials();
+    this.deleteMatrixCredentials();
+  }
+
+  /**
    * Update the access and refresh token.
    *
    * @param accessTokens - Access tokens to update
@@ -103,6 +112,11 @@ export class Credentials {
       matrixCredentialsStorageKey,
       JSON.stringify(this.matrixCredentials),
     );
+  }
+
+  private deleteOidcCredentials(): void {
+    this.oidcCredentials = null;
+    localStorage.removeItem(oidcCredentialsStorageKey);
   }
 
   private removeMatrixCredentials(): void {

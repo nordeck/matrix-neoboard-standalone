@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
+import { deleteDocumentCache } from '@nordeck/matrix-neoboard-react-sdk';
 import {
   ClientEvent,
   MatrixClient,
@@ -22,11 +23,7 @@ import {
   SyncState,
   type ClientEventHandlerMap,
 } from 'matrix-js-sdk';
-import {
-  Credentials,
-  matrixCredentialsStorageKey,
-  oidcCredentialsStorageKey,
-} from '../Credentials';
+import { Credentials } from '../Credentials';
 import { createMatrixClient } from './createMatrixClient';
 
 export async function startMatrixClient(
@@ -53,9 +50,11 @@ export async function startMatrixClient(
     const matrixError = error as MatrixError;
     if (matrixError.name === 'M_UNKNOWN_TOKEN') {
       // An invalid token is nothing that can be recover from.
-      // Clear the persisted credentials.
-      localStorage.removeItem(oidcCredentialsStorageKey);
-      localStorage.removeItem(matrixCredentialsStorageKey);
+      // Clear the credentials.
+      credentials.clear();
+
+      // The session has ended, so delete the documents it cached.
+      await deleteDocumentCache();
 
       // Re-throw the error.
       throw error;

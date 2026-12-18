@@ -17,6 +17,7 @@
  */
 
 import { getEnvironment } from '@matrix-widget-toolkit/mui';
+import { WhiteboardManagerProvider } from '@nordeck/matrix-neoboard-react-sdk';
 import {
   mockPowerLevelsEvent,
   mockRoomVersion12CreateEvent,
@@ -25,6 +26,7 @@ import { render, screen } from '@testing-library/react';
 import { ComponentType, PropsWithChildren, useState } from 'react';
 import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockWhiteboardManager } from '../../lib/test';
 import { mockLoggedInApis } from '../../lib/testUtils';
 import { mockRoomJoinRules } from '../../lib/testUtils/matrixTestUtils';
 import { Application, LoggedInProvider } from '../../state';
@@ -95,6 +97,7 @@ describe('<HeaderMenu/>', () => {
     });
 
     application = new Application();
+    const whiteboardManager = mockWhiteboardManager();
 
     Wrapper = ({ children }: PropsWithChildren) => {
       const [store] = useState(() => {
@@ -109,9 +112,11 @@ describe('<HeaderMenu/>', () => {
       return (
         <Provider store={store}>
           <ApplicationProvider application={application}>
-            <LoggedInProvider loggedInState={loggedInState}>
-              {children}
-            </LoggedInProvider>
+            <WhiteboardManagerProvider whiteboardManager={whiteboardManager}>
+              <LoggedInProvider loggedInState={loggedInState}>
+                {children}
+              </LoggedInProvider>
+            </WhiteboardManagerProvider>
           </ApplicationProvider>
         </Provider>
       );
