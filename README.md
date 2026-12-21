@@ -27,6 +27,7 @@ can either be set via an environment variable or the `.env`-file.
 | `REACT_APP_BOT_USER_ID`                 | The user ID of the bot that accepts knocks on boards with access `Anyone`. The bot is invited when a board's access is changed to `Anyone` and removed when it is changed back to `Prvate`. If not set, the board access type selector is not shown. It is not set by default. | `@neoboard-bot:example.com`                |
 | `REACT_APP_LOGOUT_REDIRECT_URL`         | If set, the application redirects the user to the specified URL after logout.                                                                                                                                                                                                  | `https://id.example.com/logout`            |
 | `REACT_APP_PRODUCT_NAME`                | The name of the product to be displayed.                                                                                                                                                                                                                                       | `NeoBoard`                                 |
+| `REACT_APP_DOCUMENT_CACHE`              | Set to `false` to not cache whiteboard documents in the browser. See [Document cache](#document-cache). Defaults to `true`.                                                                                                                                                    | `false`                                    |
 | `REACT_APP_APPEARANCE`                  | An appearance to be shown. Either `neoboard` or `opendesk`.                                                                                                                                                                                                                    | `neoboard`                                 |
 | `REACT_APP_FAVICON_16`                  | The URL of the 16x16 favicon. Defaults to the icon bundled for the configured appearance.                                                                                                                                                                                      | `https://example.com/favicon-16.png`       |
 | `REACT_APP_FAVICON_32`                  | The URL of the 32x32 favicon. Defaults to the icon bundled for the configured appearance.                                                                                                                                                                                      | `https://example.com/favicon-32.png`       |
@@ -60,6 +61,22 @@ the navigation bar:
 
 All options above are read at container start, so changing one only needs a
 redeployment.
+
+### Document cache
+
+NeoBoard caches whiteboard documents in the browser (IndexedDB, or
+localStorage as a fallback), so that boards load faster and changes that were
+not yet saved to the room survive a reload (see [ADR007](https://github.com/nordeck/matrix-neoboard/blob/main/docs/adrs/adr007-local-storage-for-offline-capabilities.md)).
+
+The application will clear all document caches on logout and remove cached documents
+from whiteboards the user has left or been removed from.
+
+Set `REACT_APP_DOCUMENT_CACHE=false` if whiteboard content must not be stored
+in the browser at all. Documents are then only loaded from the room and
+previously cached documents are deleted when the app starts. This may lead to
+loss of data if the user closes the app before their changes are saved to the
+room. See the [document cache section of the NeoBoard configuration](https://github.com/nordeck/matrix-neoboard/blob/main/docs/configuration.md#document-cache)
+for more details.
 
 ### Guest Access
 

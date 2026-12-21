@@ -164,7 +164,7 @@ export class Application {
   }
 
   /**
-   * Log out the user and delete everything that the session stored locally:
+   * Log out the user and delete everything that the session stored locally
    *
    * @param whiteboardManager - The whiteboard manager that holds the open
    * whiteboard
