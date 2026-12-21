@@ -154,6 +154,13 @@ env: []
 # - name: REACT_APP_WIDGET_BASE
 #   value: "https://matrix-neoboard-widget.example.com"
 #
+# # Document cache
+#
+# # optional: Set to "false" to not cache whiteboard documents in the browser and
+# to delete documents that were cached before. Defaults to "true"
+# - name: REACT_APP_DOCUMENT_CACHE
+#   value: "false"
+#
 # # Branding and appearance
 #
 # # optional: The product name to display. Defaults to "NeoBoard"

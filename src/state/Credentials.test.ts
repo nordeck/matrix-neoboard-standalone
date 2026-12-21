@@ -75,6 +75,20 @@ describe('Credentials', () => {
     });
   });
 
+  describe('clear', () => {
+    it('should delete the OIDC and Matrix credentials', () => {
+      credentials.setOidcCredentials(oidcCredentials);
+      credentials.setMatrixCredentials(matrixCredentials);
+
+      credentials.clear();
+
+      expect(credentials.getOidcCredentials()).toBe(null);
+      expect(credentials.getMatrixCredentials()).toBe(null);
+      expect(localStorage.getItem(oidcCredentialsStorageKey)).toBeNull();
+      expect(localStorage.getItem(matrixCredentialsStorageKey)).toBeNull();
+    });
+  });
+
   describe('setOidcCredentials', () => {
     it('should set the OIDC credentials', () => {
       credentials.setOidcCredentials(oidcCredentials);

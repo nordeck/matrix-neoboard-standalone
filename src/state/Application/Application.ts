@@ -18,8 +18,12 @@
 
 import { WidgetApi } from '@matrix-widget-toolkit/api';
 import { getEnvironment } from '@matrix-widget-toolkit/mui';
+import {
+  deleteDocumentCache,
+  WhiteboardManager,
+} from '@nordeck/matrix-neoboard-react-sdk';
 import { MatrixClient } from 'matrix-js-sdk';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, filter, firstValueFrom } from 'rxjs';
 import {
   attemptCompleteLegacySsoLogin,
   attemptCompleteOidcLogin,
@@ -154,6 +158,50 @@ export class Application {
     if (!logoutRedirectUrl) {
       this.state.next({ lifecycleState: 'loggedOut' });
     } else {
+      window.location.href = logoutRedirectUrl;
+    }
+    this.state.complete();
+  }
+
+  /**
+   * Log out the user and delete everything that the session stored locally
+   *
+   * @param whiteboardManager - The whiteboard manager that holds the open
+   * whiteboard
+   * @param logoutRedirectUrl - An optional URL to redirect to after the
+   * logout
+   */
+  public async logout(
+    whiteboardManager: WhiteboardManager,
+    logoutRedirectUrl?: string,
+  ): Promise<void> {
+    const whiteboard = whiteboardManager.getActiveWhiteboardInstance();
+    if (whiteboard) {
+      try {
+        await whiteboard.persist();
+      } catch (error) {
+        console.warn('Could not save the whiteboard before logging out', error);
+      }
+    }
+
+    const state = this.state.getValue();
+    if (state.lifecycleState === 'loggedIn') {
+      state.matrixClient.stopClient();
+    }
+    this.credentials.clear();
+    this.state.next({ lifecycleState: 'loggedOut' });
+
+    // Wait until the board destroyed the whiteboard instance while unmounting,
+    // so that it doesn't write to the document cache anymore.
+    await firstValueFrom(
+      whiteboardManager
+        .getActiveWhiteboardSubject()
+        .pipe(filter((instance) => instance === undefined)),
+    );
+
+    await deleteDocumentCache();
+
+    if (logoutRedirectUrl) {
       window.location.href = logoutRedirectUrl;
     }
     this.state.complete();

@@ -38,6 +38,7 @@ import { useRoomId } from '../RoomIdProvider';
 import { StandaloneWidgetApiProvider } from '../StandaloneWidgetApiProvider';
 import { HomeIcon } from './HomeIcon.tsx';
 import { NavbarBanner } from './NavbarBanner.tsx';
+import { useDocumentCacheCleanup } from './useDocumentCacheCleanup';
 
 const Wrapper = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.background.loggedIn,
@@ -56,6 +57,8 @@ export const LoggedInLayout: React.FC<React.PropsWithChildren<{}>> = ({
     deviceId,
     widgetApiPromise,
   } = useLoggedIn();
+
+  useDocumentCacheCleanup();
 
   useEffect(() => {
     /**

@@ -1,5 +1,5 @@
 /*
- * Copyright 2024 Nordeck IT + Consulting GmbH
+ * Copyright 2024-2026 Nordeck IT + Consulting GmbH
  *
  * NeoBoard Standalone is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -16,13 +16,10 @@
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { useCallback } from 'react';
+import { useWhiteboardManager } from '@nordeck/matrix-neoboard-react-sdk';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getEnvironmentUrl } from '../../lib';
-import {
-  matrixCredentialsStorageKey,
-  oidcCredentialsStorageKey,
-} from '../../state/Credentials';
 import { useApplication } from '../../state/useApplication';
 import { ConfirmDialog } from '../ConfirmDialog';
 
@@ -33,22 +30,23 @@ type ExportDialogProps = {
 
 export function LogoutDialog({ open, onClose }: ExportDialogProps) {
   const application = useApplication();
+  const whiteboardManager = useWhiteboardManager();
   const { t } = useTranslation();
   const logoutRedirectUrl = getEnvironmentUrl('REACT_APP_LOGOUT_REDIRECT_URL');
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  const handleConfirm = useCallback(() => {
-    // This should be replaced by proper lifecycle functions or something similar
-    application.destroy(logoutRedirectUrl);
-    localStorage.removeItem(oidcCredentialsStorageKey);
-    localStorage.removeItem(matrixCredentialsStorageKey);
+  const handleConfirm = useCallback(async () => {
+    setLoggingOut(true);
+    await application.logout(whiteboardManager, logoutRedirectUrl);
     if (!logoutRedirectUrl) {
       application.start();
     }
-  }, [application, logoutRedirectUrl]);
+  }, [application, whiteboardManager, logoutRedirectUrl]);
 
   return (
     <ConfirmDialog
       confirmActionLabel={t('logOutDialog.logOut', 'Log out')}
+      loading={loggingOut}
       onClose={onClose}
       onConfirm={handleConfirm}
       open={open}

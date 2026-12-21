@@ -38,7 +38,8 @@ jobs:
         with:
           repository: nordeck/matrix-neoboard
           path: matrix-neoboard
-          ref: ${{ steps.sdk-pin.outputs.sha }}
+          # ref: ${{ steps.sdk-pin.outputs.sha }}
+          ref: mgcm/feat/NEO-1841-option-to-disable-document-cache
           persist-credentials: false
 
       - name: Setup Node.js
