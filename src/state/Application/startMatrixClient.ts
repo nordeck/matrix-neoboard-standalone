@@ -20,6 +20,7 @@ import {
   MatrixClient,
   MatrixError,
   SyncState,
+  type ClientEventHandlerMap,
 } from 'matrix-js-sdk';
 import {
   Credentials,
@@ -61,19 +62,45 @@ export async function startMatrixClient(
     }
   }
 
-  const initialSyncPromise = new Promise((resolve) => {
-    matrixClient.once(ClientEvent.Sync, (state) => {
-      if (state === SyncState.Prepared) {
-        resolve(undefined);
-      } else {
-        throw new Error('Cannot sync');
-      }
-    });
-  });
+  const { initialSyncPromise, removeListener } =
+    waitForInitialSync(matrixClient);
 
-  await matrixClient.startClient();
-
-  await initialSyncPromise;
+  try {
+    await Promise.all([matrixClient.startClient(), initialSyncPromise]);
+  } catch (error) {
+    matrixClient.stopClient();
+    throw error;
+  } finally {
+    removeListener();
+  }
 
   return matrixClient;
+}
+
+function waitForInitialSync(matrixClient: MatrixClient): {
+  initialSyncPromise: Promise<void>;
+  removeListener: () => void;
+} {
+  const { promise, resolve, reject } = Promise.withResolvers<void>();
+
+  const onSync: ClientEventHandlerMap[ClientEvent.Sync] = (
+    state,
+    _prevState,
+    data,
+  ) => {
+    if (state === SyncState.Prepared) {
+      resolve();
+    } else if (state === SyncState.Error || state === SyncState.Stopped) {
+      reject(
+        new Error(`Initial sync failed: ${state}`, { cause: data?.error }),
+      );
+    }
+  };
+
+  matrixClient.on(ClientEvent.Sync, onSync);
+
+  return {
+    initialSyncPromise: promise,
+    removeListener: () => matrixClient.off(ClientEvent.Sync, onSync),
+  };
 }

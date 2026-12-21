@@ -120,7 +120,7 @@ describe('<GuestLogin />', () => {
     vi.mocked(MatrixClient).mockImplementation(function () {
       return clientMock;
     });
-    clientMock.once.mockImplementation((event, listener) => {
+    clientMock.on.mockImplementation((event, listener) => {
       if (event === ClientEvent.Sync) {
         (listener as ClientEventHandlerMap[ClientEvent.Sync])(
           SyncState.Prepared,
