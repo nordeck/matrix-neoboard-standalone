@@ -23,6 +23,38 @@ import {
 import { BehaviorSubject } from 'rxjs';
 import { Mocked, vi } from 'vitest';
 
+/**
+ * A whiteboard instance that only mocks the functions that the app uses
+ * outside of the board.
+ */
+export type MockedWhiteboardInstance = WhiteboardInstance &
+  Pick<Mocked<WhiteboardInstance>, 'getWhiteboardId' | 'persist' | 'destroy'>;
+
+/**
+ * Create a mocked whiteboard instance. `persist` resolves successfully.
+ *
+ * @param whiteboardId - The id of the whiteboard, which is the event id of
+ * its whiteboard event
+ */
+export function mockWhiteboardInstance(
+  whiteboardId = '$whiteboard-event-id',
+): MockedWhiteboardInstance {
+  const whiteboardInstance: Pick<
+    MockedWhiteboardInstance,
+    'getWhiteboardId' | 'persist' | 'destroy'
+  > = {
+    getWhiteboardId: vi.fn<WhiteboardInstance['getWhiteboardId']>(
+      () => whiteboardId,
+    ),
+    persist: vi
+      .fn<WhiteboardInstance['persist']>()
+      .mockResolvedValue(undefined),
+    destroy: vi.fn<WhiteboardInstance['destroy']>(),
+  };
+
+  return whiteboardInstance as MockedWhiteboardInstance;
+}
+
 export type MockedWhiteboardManager = Mocked<WhiteboardManager> & {
   /**
    * The subject that holds the active whiteboard instance. Tests can emit on

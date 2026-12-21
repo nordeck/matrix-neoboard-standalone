@@ -16,16 +16,18 @@
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {
-  WhiteboardInstance,
-  WhiteboardManagerProvider,
-} from '@nordeck/matrix-neoboard-react-sdk';
+import { WhiteboardManagerProvider } from '@nordeck/matrix-neoboard-react-sdk';
 import { render, screen, waitFor } from '@testing-library/react';
 import { ComponentType, PropsWithChildren, useState } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MockedWhiteboardManager, mockWhiteboardManager } from '../../lib/test';
+import {
+  MockedWhiteboardInstance,
+  MockedWhiteboardManager,
+  mockWhiteboardInstance,
+  mockWhiteboardManager,
+} from '../../lib/test';
 import { mockLoggedInApis } from '../../lib/testUtils';
 import { createStore } from '../../store';
 import { StandaloneWidgetApi } from '../../toolkit/standalone';
@@ -55,7 +57,7 @@ const roomId = '!room-id:example.com';
 const userId = '@alice:example.com';
 
 describe('<BoardView/>', () => {
-  let whiteboard: WhiteboardInstance;
+  let whiteboard: MockedWhiteboardInstance;
   let whiteboardManager: MockedWhiteboardManager;
   let Wrapper: ComponentType<PropsWithChildren>;
 
@@ -72,10 +74,7 @@ describe('<BoardView/>', () => {
       widgetApi as StandaloneWidgetApi,
     );
 
-    whiteboard = {
-      persist: vi.fn().mockResolvedValue(undefined),
-      destroy: vi.fn(),
-    } as unknown as WhiteboardInstance;
+    whiteboard = mockWhiteboardInstance();
     whiteboardManager = mockWhiteboardManager(whiteboard);
 
     Wrapper = ({ children }: PropsWithChildren) => {
@@ -115,7 +114,7 @@ describe('<BoardView/>', () => {
       .spyOn(console, 'error')
       .mockImplementation(() => {});
     const error = new Error('test_error');
-    vi.mocked(whiteboard.persist).mockRejectedValue(error);
+    whiteboard.persist.mockRejectedValue(error);
 
     const { unmount } = render(<BoardView />, { wrapper: Wrapper });
     expect(await screen.findByText('NeoBoard')).toBeInTheDocument();

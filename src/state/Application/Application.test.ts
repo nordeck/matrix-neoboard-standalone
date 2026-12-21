@@ -16,10 +16,7 @@
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {
-  deleteDocumentCache,
-  WhiteboardInstance,
-} from '@nordeck/matrix-neoboard-react-sdk';
+import { deleteDocumentCache } from '@nordeck/matrix-neoboard-react-sdk';
 import {
   ClientEvent,
   ClientEventHandlerMap,
@@ -36,7 +33,7 @@ import {
   MockInstance,
   vi,
 } from 'vitest';
-import { mockWhiteboardManager } from '../../lib/test';
+import { mockWhiteboardInstance, mockWhiteboardManager } from '../../lib/test';
 import {
   mockMatrixCredentials,
   mockOidcCredentials,
@@ -184,9 +181,7 @@ describe('Application', () => {
    * when it unmounts.
    */
   function mockWhiteboardManagerWithOpenBoard() {
-    const whiteboard = {
-      persist: vi.fn().mockResolvedValue(undefined),
-    } as unknown as WhiteboardInstance;
+    const whiteboard = mockWhiteboardInstance();
     const whiteboardManager = mockWhiteboardManager(whiteboard);
 
     application.getStateSubject().subscribe(({ lifecycleState }) => {
@@ -515,19 +510,14 @@ describe('Application', () => {
       expect(deleteDocumentCache).toHaveBeenCalledTimes(1);
 
       // Save the whiteboard while the session is still running
-      expect(
-        vi.mocked(whiteboard.persist).mock.invocationCallOrder[0],
-      ).toBeLessThan(
+      expect(whiteboard.persist.mock.invocationCallOrder[0]).toBeLessThan(
         vi.mocked(clientMock.stopClient).mock.invocationCallOrder[0],
       );
     });
 
     it('should wait until the whiteboard is destroyed before deleting the document cache', async () => {
       await startLoggedIn();
-      const whiteboard = {
-        persist: vi.fn().mockResolvedValue(undefined),
-      } as unknown as WhiteboardInstance;
-      const whiteboardManager = mockWhiteboardManager(whiteboard);
+      const whiteboardManager = mockWhiteboardManager(mockWhiteboardInstance());
 
       const logoutPromise = application.logout(whiteboardManager);
 
