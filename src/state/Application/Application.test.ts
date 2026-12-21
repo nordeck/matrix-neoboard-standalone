@@ -158,7 +158,7 @@ describe('Application', () => {
       JSON.stringify(matrixCredentials),
     );
 
-    vi.mocked(clientMock).once.mockImplementationOnce((event, listener) => {
+    vi.mocked(clientMock).on.mockImplementationOnce((event, listener) => {
       if (event === ClientEvent.Sync) {
         (listener as ClientEventHandlerMap[ClientEvent.Sync])(
           SyncState.Prepared,
