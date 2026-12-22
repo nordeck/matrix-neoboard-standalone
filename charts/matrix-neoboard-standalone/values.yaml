@@ -14,6 +14,20 @@ imagePullSecrets:
 nameOverride: ''
 fullnameOverride: ''
 
+# Optional ArgoCD PreSync hook Job that checks the target image.tag actually
+# exists in the registry before the main sync proceeds. Intended for
+# ephemeral/PR-preview deployments where the commit's CI build may have
+# failed or never run - without this, ArgoCD applies a Deployment
+# referencing a tag that will never exist, causing a permanent
+# ImagePullBackOff instead of a clear, visible sync failure.
+# Assumes the registry/repository is publicly readable (anonymous token
+# exchange) - not suitable as-is for a private registry without also wiring
+# in credentials.
+imageCheck:
+  enabled: false
+  image: curlimages/curl:8.11.1
+  timeoutSeconds: 60
+
 serviceAccount:
   # Specifies whether a service account should be created
   create: false

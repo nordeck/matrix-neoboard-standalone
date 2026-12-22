@@ -1,0 +1,57 @@
+{{- if .Values.imageCheck.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "app.fullname" . }}-image-check
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ .Values.imageCheck.timeoutSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "app.selectorLabels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: image-check
+          image: {{ .Values.imageCheck.image | quote }}
+          env:
+            - name: IMAGE_REPOSITORY
+              value: {{ .Values.image.repository | quote }}
+            - name: IMAGE_TAG
+              value: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              REGISTRY="${IMAGE_REPOSITORY%%/*}"
+              REPO_PATH="${IMAGE_REPOSITORY#*/}"
+              echo "Checking ${REGISTRY}/${REPO_PATH}:${IMAGE_TAG} exists before allowing sync to proceed..."
+              TOKEN=$(curl -fsSL "https://${REGISTRY}/token?scope=repository:${REPO_PATH}:pull" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+              CODE=$(curl -s -o /dev/null -w '%{http_code}' \
+                -H "Authorization: Bearer ${TOKEN}" \
+                -H "Accept: application/vnd.oci.image.manifest.v1+json,application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.v2+json" \
+                "https://${REGISTRY}/v2/${REPO_PATH}/manifests/${IMAGE_TAG}")
+              if [ "${CODE}" != "200" ]; then
+                echo "Image not found (HTTP ${CODE}) - failing PreSync so ArgoCD does not deploy a Deployment referencing a tag that was never published." >&2
+                exit 1
+              fi
+              echo "Image exists, proceeding with sync."
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ['ALL']
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+{{- end }}
