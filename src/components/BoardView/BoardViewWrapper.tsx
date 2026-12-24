@@ -67,7 +67,7 @@ export const BoardViewWrapper = () => {
     return null;
   }
 
-  if (invite && !roomKnocked) {
+  if (invite && !roomKnocked && roomSummary?.membership !== 'knock') {
     return <BoardInvite invite={invite} />;
   }
 
@@ -80,11 +80,12 @@ export const BoardViewWrapper = () => {
   }
 
   if (roomSummary?.join_rule === 'knock') {
-    const { name } = roomSummary;
+    const { name, membership } = roomSummary;
     return (
       <BoardGetAccess
         roomId={roomId}
         roomName={name}
+        membership={membership}
         onKnockRoom={handleOnKnockRoom}
       />
     );

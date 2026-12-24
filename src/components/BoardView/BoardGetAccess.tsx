@@ -16,13 +16,20 @@
  * along with NeoBoard Standalone. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { MembershipState } from '@matrix-widget-toolkit/api';
 import MeetingRoomOutlined from '@mui/icons-material/MeetingRoomOutlined';
 import { Alert, AlertTitle, Button, styled, Typography } from '@mui/material';
-import { DispatchWithoutAction, useCallback, useMemo, useState } from 'react';
+import {
+  DispatchWithoutAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { useStore } from 'react-redux';
 import { useLoggedIn } from '../../state';
-import { makeSelectMembership, RootState, waitForSelector } from '../../store';
+import { makeSelectMembership, useAppSelector } from '../../store';
 import { MessageContainer } from './MessageContainer';
 
 const Container = styled(MessageContainer)({
@@ -32,25 +39,54 @@ const Container = styled(MessageContainer)({
 export function BoardGetAccess({
   roomId,
   roomName,
+  membership,
   onKnockRoom,
 }: {
   roomId: string;
   roomName?: string;
+  membership: MembershipState;
   onKnockRoom: DispatchWithoutAction;
 }) {
   const { t } = useTranslation();
   const { standaloneClient, userId } = useLoggedIn();
-  const store = useStore<RootState>();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(membership === 'knock');
   const [error, setError] = useState<'knockFail' | 'joinFail' | undefined>();
+  const joinStartedRef = useRef(false);
 
   const selectInvite = useMemo(
     () => makeSelectMembership(userId, roomId, 'invite'),
     [userId, roomId],
   );
+
+  const memberInvite = useAppSelector(selectInvite);
+
+  const joinRoom = useCallback(async () => {
+    if (joinStartedRef.current) return;
+    joinStartedRef.current = true;
+    try {
+      await standaloneClient.joinRoom(roomId);
+    } catch (error) {
+      console.error('Cannot join the room', error);
+      joinStartedRef.current = false;
+      setIsLoading(false);
+      setError('joinFail');
+    }
+  }, [standaloneClient, roomId]);
+
+  useEffect(() => {
+    if (memberInvite) {
+      joinRoom();
+    }
+  }, [memberInvite, joinRoom]);
+
   const handleGetAccess = useCallback(async () => {
     setIsLoading(true);
     setError(undefined);
+
+    if (memberInvite) {
+      await joinRoom();
+      return;
+    }
 
     onKnockRoom();
     try {
@@ -61,16 +97,7 @@ export function BoardGetAccess({
       setError('knockFail');
       return;
     }
-
-    try {
-      await waitForSelector(store, selectInvite);
-      await standaloneClient.joinRoom(roomId);
-    } catch (error) {
-      console.error('Cannot join the room', error);
-      setIsLoading(false);
-      setError('joinFail');
-    }
-  }, [store, roomId, selectInvite, onKnockRoom, standaloneClient]);
+  }, [memberInvite, joinRoom, roomId, onKnockRoom, standaloneClient]);
 
   return (
     <Container>
