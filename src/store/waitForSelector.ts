@@ -20,22 +20,39 @@ import { RootState, StoreType } from './store';
 export async function waitForSelector<T>(
   store: StoreType,
   selector: (state: RootState) => T | undefined,
+  { timeout }: { timeout?: number } = {},
 ): Promise<T | undefined> {
   return await new Promise<T | undefined>((resolve) => {
     const state = store.getState();
     const result = selector(state);
-    if (result) {
+    if (result !== undefined) {
       resolve(result);
       return;
     }
 
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
     const unsubscribe = store.subscribe(() => {
       const state = store.getState();
       const result = selector(state);
-      if (result) {
-        unsubscribe();
+      if (result !== undefined) {
+        cleanup();
         resolve(result);
       }
     });
+
+    function cleanup() {
+      unsubscribe();
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    if (timeout !== undefined) {
+      timeoutId = setTimeout(() => {
+        cleanup();
+        resolve(undefined);
+      }, timeout);
+    }
   });
 }

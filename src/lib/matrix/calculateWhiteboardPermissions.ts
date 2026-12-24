@@ -82,7 +82,7 @@ export function calculateWhiteboardPermissions(
         botUserId,
       );
 
-      const canInviteAndKickBot =
+      const canManageBot =
         hasActionPower(
           powerLevels.content,
           roomCreateEvent,
@@ -90,11 +90,12 @@ export function calculateWhiteboardPermissions(
           'invite',
         ) &&
         hasActionPower(powerLevels.content, roomCreateEvent, userId, 'kick') &&
+        hasActionPower(powerLevels.content, roomCreateEvent, userId, 'ban') &&
         (userPowerLevel === ROOM_VERSION_12_CREATOR ||
           (botUserPowerLevel !== ROOM_VERSION_12_CREATOR &&
             userPowerLevel > botUserPowerLevel));
 
-      result.canChangeAccess = canSendJoinRules && canInviteAndKickBot;
+      result.canChangeAccess = canSendJoinRules && canManageBot;
     }
   }
 

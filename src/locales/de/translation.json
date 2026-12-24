@@ -12,6 +12,11 @@
       "description": "Wer den Link hat, kann beitreten",
       "text": "Alle"
     },
+    "changingAccessType": "Zugriffsart wird geändert",
+    "custom": {
+      "description": "Verwendet benutzerdefinierte Zugriffseinstellungen",
+      "text": "Benutzerdefiniert"
+    },
     "label": "Zugriffsart",
     "private": {
       "description": "Nur eingeladene Personen können beitreten",
