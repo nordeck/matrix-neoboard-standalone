@@ -3388,7 +3388,7 @@ hyphenate-style-name@^1.0.3:
   resolved "https://registry.yarnpkg.com/hyphenate-style-name/-/hyphenate-style-name-1.0.5.tgz#70b68605ee601b7142362239a0236159a8b2dc33"
   integrity sha512-fedL7PRwmeVkgyhu9hLeTBaI6wcGk7JGJswdaRsa5aUbkXI1kr1xZwTPBtaYPpwf56878iDek6VbVnuWMebJmw==
 
-i18next-browser-languagedetector@^8.2.1, i18next-browser-languagedetector@^8.2.4:
+i18next-browser-languagedetector@^8.2.1, i18next-browser-languagedetector@^8.3.1:
   version "8.3.2"
   resolved "https://registry.yarnpkg.com/i18next-browser-languagedetector/-/i18next-browser-languagedetector-8.3.2.tgz#ff76704c3075bd4e3114d5239a6338001c36cab1"
   integrity sha512-7doIITUG/Qo7ZPcZa8aRGkGP7XfnzFJGcoy7GbKVBjwt9kOyJX278+U5rRT2Gw5b3d2wvHh9UfiU+mWib6CINA==
