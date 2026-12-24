@@ -14,7 +14,7 @@
     },
     "changingAccessType": "Zugriffsart wird geändert",
     "custom": {
-      "description": "Der Zugriff wurde individuell eingerichtet",
+      "description": "Verwendet benutzerdefinierte Zugriffseinstellungen",
       "text": "Benutzerdefiniert"
     },
     "label": "Zugriffsart",

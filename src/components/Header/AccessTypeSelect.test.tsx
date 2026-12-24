@@ -110,7 +110,7 @@ describe('<AccessTypeSelect/>', () => {
 
     const combobox = screen.getByRole('combobox', {
       name: 'Access type',
-      description: 'A custom setup',
+      description: 'Uses custom access settings',
     });
     expect(combobox).toHaveTextContent('Custom');
     await userEvent.click(combobox);

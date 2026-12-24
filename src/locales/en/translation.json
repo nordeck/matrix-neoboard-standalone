@@ -14,7 +14,7 @@
     },
     "changingAccessType": "Changing access type",
     "custom": {
-      "description": "A custom setup",
+      "description": "Uses custom access settings",
       "text": "Custom"
     },
     "label": "Access type",

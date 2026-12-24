@@ -181,6 +181,9 @@ function itemDescription(accessType: AccessType, t: TFunction): string {
         'Anyone with the link can join',
       );
     case 'custom':
-      return t('accessTypeSelect.custom.description', 'A custom setup');
+      return t(
+        'accessTypeSelect.custom.description',
+        'Uses custom access settings',
+      );
   }
 }
