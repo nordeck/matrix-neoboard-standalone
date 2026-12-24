@@ -1,5 +1,17 @@
 # @nordeck/matrix-neoboard-standalone
 
+## 1.3.0
+
+### Minor Changes
+
+- ce13880: Add restricted guests support, hidden by `REACT_APP_SKIP_RESTRICTED_GUEST_LOGIN` feature flag.
+- ce13880: Add a board access type selector: `Private`, `Anyone` to the board header. Users with a link to `Anyone` board can request access. Requires a [NeoBoard Bot](https://github.com/nordeck/matrix-neoboard-bot) that auto accepts knocks, enabled with `REACT_APP_BOT_USER_ID`.
+
+### Patch Changes
+
+- 9805137: Improve board get access when a knock request is already pending.
+- b439328: Fix a possible endless loading state if the initial sync fails.
+
 ## 1.2.0
 
 ### Minor Changes
