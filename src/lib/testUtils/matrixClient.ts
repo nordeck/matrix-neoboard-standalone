@@ -30,5 +30,6 @@ export function mockMatrixClient(): Mocked<MatrixClient> {
     knockRoom: vi.fn().mockResolvedValue(undefined),
     joinRoom: vi.fn().mockResolvedValue(undefined),
     on: vi.fn(),
+    off: vi.fn(),
   } as unknown as Mocked<MatrixClient>;
 }

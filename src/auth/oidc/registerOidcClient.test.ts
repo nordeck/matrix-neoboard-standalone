@@ -31,13 +31,13 @@ describe('registerOidcClient', () => {
   });
 
   it('should register an OAuth2 client', async () => {
-    fetch.mockResponse((req) => {
+    fetch.mockResponse(async (req) => {
       if (
         req.url === authMetadata.registration_endpoint &&
         req.method === 'POST' &&
         req.headers.get('Content-Type') === 'application/json'
       ) {
-        const body = JSON.parse(req.body?.toString() ?? '{}');
+        const body = await req.json();
         if (
           body.client_name === 'NeoBoard' &&
           body.application_type === 'web' &&

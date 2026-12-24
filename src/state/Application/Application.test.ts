@@ -112,7 +112,8 @@ describe('Application', () => {
       whoami: vi.fn(),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
-      once: vi.fn(),
+      on: vi.fn(),
+      off: vi.fn(),
       getAuthMetadata: vi.fn().mockResolvedValue(openIdConfiguration),
     } as unknown as MatrixClient;
     vi.mocked(MatrixClient).mockImplementation(function () {
@@ -170,7 +171,7 @@ describe('Application', () => {
     );
 
     // Mock sync prepared
-    vi.mocked(clientMock).once.mockImplementationOnce((event, listener) => {
+    vi.mocked(clientMock).on.mockImplementationOnce((event, listener) => {
       if (event === ClientEvent.Sync) {
         (listener as ClientEventHandlerMap[ClientEvent.Sync])(
           SyncState.Prepared,
@@ -212,7 +213,7 @@ describe('Application', () => {
     );
 
     // Mock sync prepared
-    vi.mocked(clientMock).once.mockImplementationOnce((event, listener) => {
+    vi.mocked(clientMock).on.mockImplementationOnce((event, listener) => {
       if (event === ClientEvent.Sync) {
         (listener as ClientEventHandlerMap[ClientEvent.Sync])(
           SyncState.Prepared,
@@ -297,7 +298,7 @@ describe('Application', () => {
     });
 
     // Mock sync prepared
-    vi.mocked(clientMock).once.mockImplementationOnce((event, listener) => {
+    vi.mocked(clientMock).on.mockImplementationOnce((event, listener) => {
       if (event === ClientEvent.Sync) {
         (listener as ClientEventHandlerMap[ClientEvent.Sync])(
           SyncState.Prepared,
@@ -368,7 +369,7 @@ describe('Application', () => {
       'https://example.com/?loginToken=syl_QAumUnCcrABBHhTciIwf_3TWbEs';
 
     // Mock sync prepared
-    vi.mocked(clientMock).once.mockImplementationOnce((event, listener) => {
+    vi.mocked(clientMock).on.mockImplementationOnce((event, listener) => {
       if (event === ClientEvent.Sync) {
         (listener as ClientEventHandlerMap[ClientEvent.Sync])(
           SyncState.Prepared,
