@@ -125,10 +125,10 @@ export const BoardInvite = ({
         </Typography>
         <Stack direction="row" spacing={2}>
           <Button variant="contained" onClick={handleAcceptInvite}>
-            {t('invitesDialog.accept', 'Accept Invite')}
+            {t('invitesDialog.accept', 'Accept invite')}
           </Button>
           <Button variant="outlined" onClick={() => setOpen(true)}>
-            {t('invitesDialog.reject', 'Reject Invite')}
+            {t('invitesDialog.reject', 'Reject invite')}
           </Button>
           {error && (
             <Typography color="error">

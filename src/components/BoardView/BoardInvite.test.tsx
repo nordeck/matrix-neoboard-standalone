@@ -97,10 +97,10 @@ describe('<BoardInvite />', () => {
     expect(screen.getByText('Test Board')).toBeInTheDocument();
 
     expect(
-      screen.getByRole('button', { name: 'Accept Invite' }),
+      screen.getByRole('button', { name: 'Accept invite' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Reject Invite' }),
+      screen.getByRole('button', { name: 'Reject invite' }),
     ).toBeInTheDocument();
   });
 
@@ -109,7 +109,7 @@ describe('<BoardInvite />', () => {
       render(<BoardInvite invite={invite} />, { wrapper: Wrapper });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Accept Invite' }),
+        screen.getByRole('button', { name: 'Accept invite' }),
       );
 
       await waitFor(() => {
@@ -131,7 +131,7 @@ describe('<BoardInvite />', () => {
       render(<BoardInvite invite={invite} />, { wrapper: Wrapper });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Accept Invite' }),
+        screen.getByRole('button', { name: 'Accept invite' }),
       );
 
       await waitFor(() => {
@@ -150,7 +150,7 @@ describe('<BoardInvite />', () => {
       render(<BoardInvite invite={invite} />, { wrapper: Wrapper });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Reject Invite' }),
+        screen.getByRole('button', { name: 'Reject invite' }),
       );
 
       const dialog = await screen.findByRole('dialog', {
@@ -169,7 +169,7 @@ describe('<BoardInvite />', () => {
       render(<BoardInvite invite={invite} />, { wrapper: Wrapper });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Reject Invite' }),
+        screen.getByRole('button', { name: 'Reject invite' }),
       );
 
       const dialog = await screen.findByRole('dialog', {
@@ -189,7 +189,7 @@ describe('<BoardInvite />', () => {
       render(<BoardInvite invite={invite} />, { wrapper: Wrapper });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Reject Invite' }),
+        screen.getByRole('button', { name: 'Reject invite' }),
       );
 
       const dialog = await screen.findByRole('dialog', {
@@ -216,7 +216,7 @@ describe('<BoardInvite />', () => {
       render(<BoardInvite invite={invite} />, { wrapper: Wrapper });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Reject Invite' }),
+        screen.getByRole('button', { name: 'Reject invite' }),
       );
 
       const dialog = await screen.findByRole('dialog', {
@@ -246,7 +246,7 @@ describe('<BoardInvite />', () => {
       render(<BoardInvite invite={invite} />, { wrapper: Wrapper });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Reject Invite' }),
+        screen.getByRole('button', { name: 'Reject invite' }),
       );
 
       const dialog = await screen.findByRole('dialog', {

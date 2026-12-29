@@ -29,7 +29,7 @@ import {
   Radio,
   RadioGroup,
 } from '@mui/material';
-import { useCallback, useEffect, useId, useState } from 'react';
+import { ChangeEvent, useCallback, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type LanguageDialogProps = {
@@ -42,25 +42,14 @@ export function LanguageDialog({ open, onClose }: LanguageDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
 
-  const [previousLanguage, setPreviousLanguage] = useState<string | null>(null);
-
-  // Remember the preferred language and ensure the current language is pre-selected
-  useEffect(() => {
-    if (open) {
-      const saved =
-        localStorage.getItem('preferredLanguage') ||
-        i18n.resolvedLanguage ||
-        'en';
-      setPreviousLanguage(saved);
-      if (i18n.resolvedLanguage !== saved) {
-        i18n.changeLanguage(saved);
-      }
-    }
-  }, [i18n, open]);
+  const previousLanguageRef = useRef<string>();
 
   // Change language immediately on radio change
   const handleLanguageChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
+    (event: ChangeEvent<HTMLInputElement>) => {
+      if (previousLanguageRef.current === undefined) {
+        previousLanguageRef.current = i18n.resolvedLanguage;
+      }
       i18n.changeLanguage(event.target.value);
     },
     [i18n],
@@ -69,16 +58,18 @@ export function LanguageDialog({ open, onClose }: LanguageDialogProps) {
   // Save active language to localStorage
   const handleConfirm = useCallback(() => {
     localStorage.setItem('preferredLanguage', i18n.resolvedLanguage || 'en');
+    previousLanguageRef.current = undefined;
     onClose();
   }, [i18n.resolvedLanguage, onClose]);
 
   // Revert to previous preferred language
   const handleCancel = useCallback(() => {
-    if (previousLanguage && previousLanguage !== i18n.resolvedLanguage) {
-      i18n.changeLanguage(previousLanguage);
+    if (previousLanguageRef.current !== undefined) {
+      i18n.changeLanguage(previousLanguageRef.current);
+      previousLanguageRef.current = undefined;
     }
     onClose();
-  }, [i18n, previousLanguage, onClose]);
+  }, [i18n, onClose]);
 
   return (
     <Dialog
