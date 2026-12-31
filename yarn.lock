@@ -3254,7 +3254,7 @@ i18next-browser-languagedetector@^8.3.2:
   dependencies:
     "@babel/runtime" "^7.29.2"
 
-i18next-cli@^1.100.1:
+i18next-cli@1.100.1:
   version "1.100.1"
   resolved "https://registry.yarnpkg.com/i18next-cli/-/i18next-cli-1.100.1.tgz#0d76cc07fcff010fde5d0a6c54ebfe990622248f"
   integrity sha512-Vyd9Q6IjgNEs0HXy3Z+hQC1jmM8xptLGHJQEO1UB6TvoiNuchSLN1LTWORMSbRoO8ixhTUq4WSnjzSAKkQsrOw==
