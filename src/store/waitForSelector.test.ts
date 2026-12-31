@@ -17,7 +17,7 @@
  */
 
 import { mockRoomMember } from '@nordeck/matrix-neoboard-react-sdk/src/lib/testUtils/matrixTestUtils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { StandaloneApiImpl } from '../toolkit/standalone';
 import {
   MockedStandaloneClient,
@@ -36,6 +36,7 @@ const selectMember = makeSelectMembership(
 describe('waitForSelector', () => {
   let standaloneClient: MockedStandaloneClient;
   let store: StoreType;
+  let unsubscribe: Mock<() => void>;
 
   beforeEach(() => {
     standaloneClient = mockStandaloneClient();
@@ -44,38 +45,58 @@ describe('waitForSelector', () => {
       standaloneApi: new StandaloneApiImpl(standaloneClient),
       widgetApi: {} as never,
     });
+
+    unsubscribe = vi.fn();
+    const originalSubscribe = store.subscribe;
+    vi.spyOn(store, 'subscribe').mockImplementation((listener) => {
+      unsubscribe.mockImplementation(originalSubscribe(listener));
+      return unsubscribe;
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('should return immediately if value is in the store', async () => {
-    const roomMember = mockRoomMember();
-
-    standaloneClient.receiveStateEvents.mockImplementation((eventType) =>
-      Promise.resolve(eventType === 'm.room.member' ? [roomMember] : []),
-    );
+    const roomMember = mockRoomMemberEvents(standaloneClient);
 
     const subscription = store.dispatch(
       roomMemberApi.endpoints.getRoomMembersAll.initiate(),
     );
-
     await subscription;
-
-    const subscribeSpy = vi.spyOn(store, 'subscribe');
 
     await expect(waitForSelector(store, selectMember)).resolves.toEqual(
       roomMember,
     );
 
-    expect(subscribeSpy).not.toHaveBeenCalled();
+    expect(store.subscribe).not.toHaveBeenCalled();
+
+    subscription.unsubscribe();
+  });
+
+  it('should not start a timer if value is in the store', async () => {
+    const roomMember = mockRoomMemberEvents(standaloneClient);
+
+    const subscription = store.dispatch(
+      roomMemberApi.endpoints.getRoomMembersAll.initiate(),
+    );
+    await subscription;
+
+    vi.useFakeTimers();
+
+    await expect(
+      waitForSelector(store, selectMember, { timeout: 1_000 }),
+    ).resolves.toEqual(roomMember);
+
+    expect(vi.getTimerCount()).toBe(0);
+    expect(store.subscribe).not.toHaveBeenCalled();
 
     subscription.unsubscribe();
   });
 
   it('should wait for the value to be in the store', async () => {
-    const roomMember = mockRoomMember();
-
-    standaloneClient.receiveStateEvents.mockImplementation((eventType) =>
-      Promise.resolve(eventType === 'm.room.member' ? [roomMember] : []),
-    );
+    const roomMember = mockRoomMemberEvents(standaloneClient);
 
     const promise = waitForSelector(store, selectMember);
 
@@ -84,7 +105,48 @@ describe('waitForSelector', () => {
     );
 
     await expect(promise).resolves.toEqual(roomMember);
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
 
     subscription.unsubscribe();
   });
+
+  it('should resolve with the value if it arrives before the timeout', async () => {
+    const roomMember = mockRoomMemberEvents(standaloneClient);
+
+    const promise = waitForSelector(store, selectMember, { timeout: 1_000 });
+
+    const subscription = store.dispatch(
+      roomMemberApi.endpoints.getRoomMembersAll.initiate(),
+    );
+
+    await expect(promise).resolves.toEqual(roomMember);
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+
+    subscription.unsubscribe();
+  });
+
+  it('should resolve with undefined on timeout', async () => {
+    vi.useFakeTimers();
+
+    const promise = waitForSelector(store, selectMember, { timeout: 1_000 });
+
+    await vi.advanceTimersByTimeAsync(999);
+    expect(unsubscribe).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1);
+
+    await expect(promise).resolves.toBeUndefined();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
+
+function mockRoomMemberEvents(standaloneClient: MockedStandaloneClient) {
+  const roomMember = mockRoomMember();
+
+  standaloneClient.receiveStateEvents.mockImplementation((eventType) =>
+    Promise.resolve(eventType === 'm.room.member' ? [roomMember] : []),
+  );
+
+  return roomMember;
+}

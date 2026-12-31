@@ -134,6 +134,13 @@ export type StandaloneClient = Pick<
   leaveRoom(roomId: string): Promise<{}>;
 
   /**
+   * Unban a user from the room.
+   * @param roomId - The room id
+   * @param userId - The user id
+   */
+  unban(roomId: string, userId: string): Promise<{}>;
+
+  /**
    * Observable that emits room and state events.
    */
   eventsObservable(): Observable<RoomEvent | StateEvent>;

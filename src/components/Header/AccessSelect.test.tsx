@@ -31,7 +31,7 @@ import { ReplaySubject, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockLoggedInApis } from '../../lib/testUtils';
 import { mockRoomJoinRules } from '../../lib/testUtils/matrixTestUtils';
-import { JoinRule } from '../../model';
+import { JoinRule, RoomJoinRules } from '../../model';
 import { LoggedInProvider } from '../../state';
 import { createStore, initializeStore } from '../../store';
 import {
@@ -58,6 +58,7 @@ beforeEach(() => {
 
 const roomId = '!room-id:example.com';
 const userId = '@alice:example.com';
+const botUserId = '@neoboard-bot:example.com';
 
 describe('<AccessSelect/>', () => {
   let standaloneClient: MockedStandaloneClient;
@@ -69,30 +70,18 @@ describe('<AccessSelect/>', () => {
     eventsSubject = new ReplaySubject<StateEvent>();
     standaloneClient.eventsObservable.mockReturnValue(eventsSubject);
 
-    standaloneClient.receiveStateEvents.mockImplementation((eventType) => {
-      if (eventType === 'm.room.join_rules') {
-        return Promise.resolve([mockRoomJoinRules()]);
-      }
-
-      if (eventType === 'm.room.create') {
-        return Promise.resolve([mockRoomVersion12CreateEvent()]);
-      }
-
-      if (eventType === 'm.room.power_levels') {
-        return Promise.resolve([
-          mockPowerLevelsEvent({
-            content: {
-              users: {
-                [userId]: 50,
-              },
-              users_default: 0,
-            },
-          }),
-        ]);
-      }
-
-      return Promise.resolve([]);
-    });
+    mockReceiveStateEvents(standaloneClient);
+    standaloneClient.sendStateEvent.mockImplementation(
+      async (eventType, _stateKey, content, _roomId: string) => {
+        if (eventType === 'm.room.join_rules') {
+          const event = mockRoomJoinRules({
+            content: content as RoomJoinRules,
+          });
+          eventsSubject.next(event);
+        }
+        return '$event-id';
+      },
+    );
 
     const { standaloneApi, widgetApi, loggedInState } = mockLoggedInApis({
       userId,
@@ -120,7 +109,7 @@ describe('<AccessSelect/>', () => {
     };
   });
 
-  it('should render without exploding', async () => {
+  it('should render private access if room join rule is invite', async () => {
     render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
     expect(
@@ -128,27 +117,67 @@ describe('<AccessSelect/>', () => {
     ).toHaveTextContent('Private');
   });
 
-  it.each<JoinRule>(['restricted', 'knock_restricted'])(
-    'should not render if room join rule is %s',
+  it.each<MembershipState>(['invite', 'join'])(
+    'should render anyone access if room join rule is knock and bot has membership %s',
+    async (membership) => {
+      mockReceiveStateEvents(standaloneClient, {
+        joinRule: 'knock',
+        botMembership: membership,
+      });
+
+      render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
+
+      expect(
+        await screen.findByRole('combobox', { name: 'Access type' }),
+      ).toHaveTextContent('Anyone');
+    },
+  );
+
+  it.each<JoinRule>(['restricted', 'knock_restricted', 'public'])(
+    'should render custom access if room join rule is %s',
     async (joinRule) => {
+      mockReceiveStateEvents(standaloneClient, {
+        joinRule,
+      });
+
       render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
       const combobox = await screen.findByRole('combobox', {
         name: 'Access type',
       });
-      expect(combobox).toHaveTextContent('Private');
-
-      eventsSubject.next(
-        mockRoomJoinRules({
-          content: {
-            join_rule: joinRule,
-          },
-        }),
-      );
-
-      await waitFor(() => expect(combobox).not.toBeInTheDocument());
+      expect(combobox).toHaveTextContent('Custom');
     },
   );
+
+  it.each<MembershipState>(['leave', 'ban'])(
+    'should render custom access if room join rule is knock and bot has membership %s',
+    async (membership) => {
+      mockReceiveStateEvents(standaloneClient, {
+        joinRule: 'knock',
+        botMembership: membership,
+      });
+
+      render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
+
+      const combobox = await screen.findByRole('combobox', {
+        name: 'Access type',
+      });
+      expect(combobox).toHaveTextContent('Custom');
+    },
+  );
+
+  it('should render custom access if room join rule is knock and bot has no membership', async () => {
+    mockReceiveStateEvents(standaloneClient, {
+      joinRule: 'knock',
+    });
+
+    render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
+
+    const combobox = await screen.findByRole('combobox', {
+      name: 'Access type',
+    });
+    expect(combobox).toHaveTextContent('Custom');
+  });
 
   it('should not render if no bot user id is configured', async () => {
     const { rerender } = render(<AccessSelect roomId={roomId} />, {
@@ -166,7 +195,7 @@ describe('<AccessSelect/>', () => {
     expect(combobox).not.toBeInTheDocument();
   });
 
-  it('should not render if cannot change access because of no power to change join_rule', async () => {
+  it('should render disabled if cannot change access because of no power to change join_rule', async () => {
     render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
     const combobox = await screen.findByRole('combobox', {
@@ -178,61 +207,74 @@ describe('<AccessSelect/>', () => {
       mockPowerLevelsEvent({
         content: {
           users: {
-            '@alice:example.com': 0,
+            [userId]: 0,
           },
         },
       }),
     );
 
-    await waitFor(() => expect(combobox).not.toBeInTheDocument());
-  });
-
-  it('should not render if cannot change access because of no power to invite', async () => {
-    render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
-
-    const combobox = await screen.findByRole('combobox', {
-      name: 'Access type',
-    });
-    expect(combobox).toHaveTextContent('Private');
-
-    eventsSubject.next(
-      mockPowerLevelsEvent({
-        content: {
-          users: {
-            '@alice:example.com': 50,
-          },
-          invite: 100,
-        },
-      }),
+    await waitFor(() =>
+      expect(combobox).toHaveAttribute('aria-disabled', 'true'),
     );
-
-    await waitFor(() => expect(combobox).not.toBeInTheDocument());
   });
 
-  it('should not render if cannot change access because of no power to kick bot', async () => {
-    render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
+  it.each(['invite', 'kick', 'ban'] as const)(
+    'should render disabled if cannot change access because of no power to %s',
+    async (command) => {
+      render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
-    const combobox = await screen.findByRole('combobox', {
-      name: 'Access type',
-    });
-    expect(combobox).toHaveTextContent('Private');
+      const combobox = await screen.findByRole('combobox', {
+        name: 'Access type',
+      });
+      expect(combobox).toHaveTextContent('Private');
 
-    eventsSubject.next(
-      mockPowerLevelsEvent({
-        content: {
-          users: {
-            '@alice:example.com': 50,
-            '@neoboard-bot:example.com': 50,
+      eventsSubject.next(
+        mockPowerLevelsEvent({
+          content: {
+            users: {
+              [userId]: 50,
+            },
+            users_default: 0,
+            [command]: 100,
           },
-          kick: 50,
-        },
-      }),
-    );
+        }),
+      );
 
-    await waitFor(() => expect(combobox).not.toBeInTheDocument());
-  });
+      await waitFor(() =>
+        expect(combobox).toHaveAttribute('aria-disabled', 'true'),
+      );
+    },
+  );
 
-  it('should change access to anyone and invite bot', async () => {
+  it.each(['kick', 'ban'] as const)(
+    'should render disabled if cannot change access because of no power to %s bot',
+    async (command) => {
+      render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
+
+      const combobox = await screen.findByRole('combobox', {
+        name: 'Access type',
+      });
+      expect(combobox).toHaveTextContent('Private');
+
+      eventsSubject.next(
+        mockPowerLevelsEvent({
+          content: {
+            users: {
+              [userId]: 50,
+              [botUserId]: 50,
+            },
+            [command]: 50,
+          },
+        }),
+      );
+
+      await waitFor(() =>
+        expect(combobox).toHaveAttribute('aria-disabled', 'true'),
+      );
+    },
+  );
+
+  it('should change access from private to anyone and invite bot', async () => {
     render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
     expect(
@@ -254,50 +296,41 @@ describe('<AccessSelect/>', () => {
         roomId,
       );
     });
-    expect(standaloneClient.invite).toHaveBeenCalledWith(
-      roomId,
-      '@neoboard-bot:example.com',
+    expect(standaloneClient.invite).toHaveBeenCalledWith(roomId, botUserId);
+  });
+
+  it('should change access from private to anyone and unban and invite bot', async () => {
+    mockReceiveStateEvents(standaloneClient, { botMembership: 'ban' });
+
+    render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
+
+    expect(
+      await screen.findByRole('combobox', { name: 'Access type' }),
+    ).toHaveTextContent('Private');
+
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Access type' }),
     );
+    await userEvent.click(screen.getByRole('option', { name: 'Anyone' }));
+
+    await waitFor(() => {
+      expect(standaloneClient.sendStateEvent).toHaveBeenCalledWith(
+        'm.room.join_rules',
+        '',
+        {
+          join_rule: 'knock',
+        },
+        roomId,
+      );
+    });
+    expect(standaloneClient.unban).toHaveBeenCalledWith(roomId, botUserId);
+    expect(standaloneClient.invite).toHaveBeenCalledWith(roomId, botUserId);
   });
 
   it.each<MembershipState>(['invite', 'join'])(
-    'should change access to anyone and not invite bot if bot has membership %s',
+    'should change access from private to anyone and not invite bot if bot has membership %s',
     async (membership) => {
-      standaloneClient.receiveStateEvents.mockImplementation((eventType) => {
-        if (eventType === 'm.room.join_rules') {
-          return Promise.resolve([mockRoomJoinRules()]);
-        }
-
-        if (eventType === 'm.room.create') {
-          return Promise.resolve([mockRoomVersion12CreateEvent()]);
-        }
-
-        if (eventType === 'm.room.power_levels') {
-          return Promise.resolve([
-            mockPowerLevelsEvent({
-              content: {
-                users: {
-                  '@alice:example.com': 50,
-                },
-                users_default: 0,
-              },
-            }),
-          ]);
-        }
-
-        if (eventType === 'm.room.member') {
-          return Promise.resolve([
-            mockRoomMember({
-              state_key: '@neoboard-bot:example.com',
-              content: {
-                membership,
-              },
-            }),
-          ]);
-        }
-
-        return Promise.resolve([]);
-      });
+      mockReceiveStateEvents(standaloneClient, { botMembership: membership });
 
       render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
@@ -320,52 +353,17 @@ describe('<AccessSelect/>', () => {
       );
       expect(standaloneClient.invite).not.toHaveBeenCalledWith(
         roomId,
-        '@neoboard-bot:example.com',
+        botUserId,
       );
     },
   );
 
   it.each<MembershipState>(['invite', 'join'])(
-    'should change access to private and kick bot if bot has membership %s',
+    'should change access from anyone to private and kick bot if bot has membership %s',
     async (membership) => {
-      standaloneClient.receiveStateEvents.mockImplementation((eventType) => {
-        if (eventType === 'm.room.join_rules') {
-          return Promise.resolve([
-            mockRoomJoinRules({
-              content: { join_rule: 'knock' },
-            }),
-          ]);
-        }
-
-        if (eventType === 'm.room.create') {
-          return Promise.resolve([mockRoomVersion12CreateEvent()]);
-        }
-
-        if (eventType === 'm.room.power_levels') {
-          return Promise.resolve([
-            mockPowerLevelsEvent({
-              content: {
-                users: {
-                  '@alice:example.com': 50,
-                },
-                users_default: 0,
-              },
-            }),
-          ]);
-        }
-
-        if (eventType === 'm.room.member') {
-          return Promise.resolve([
-            mockRoomMember({
-              state_key: '@neoboard-bot:example.com',
-              content: {
-                membership,
-              },
-            }),
-          ]);
-        }
-
-        return Promise.resolve([]);
+      mockReceiveStateEvents(standaloneClient, {
+        joinRule: 'knock',
+        botMembership: membership,
       });
 
       render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
@@ -389,61 +387,23 @@ describe('<AccessSelect/>', () => {
           roomId,
         );
       });
-      expect(standaloneClient.kick).toHaveBeenCalledWith(
-        roomId,
-        '@neoboard-bot:example.com',
-      );
+      expect(standaloneClient.kick).toHaveBeenCalledWith(roomId, botUserId);
     },
   );
 
   it.each<MembershipState>(['leave', 'ban'])(
-    'should change access to private and not kick bot if bot has membership %s',
+    'should change access from custom to private and not kick bot if bot has membership %s',
     async (membership) => {
-      standaloneClient.receiveStateEvents.mockImplementation((eventType) => {
-        if (eventType === 'm.room.join_rules') {
-          return Promise.resolve([
-            mockRoomJoinRules({
-              content: { join_rule: 'knock' },
-            }),
-          ]);
-        }
-
-        if (eventType === 'm.room.create') {
-          return Promise.resolve([mockRoomVersion12CreateEvent()]);
-        }
-
-        if (eventType === 'm.room.power_levels') {
-          return Promise.resolve([
-            mockPowerLevelsEvent({
-              content: {
-                users: {
-                  '@alice:example.com': 50,
-                },
-                users_default: 0,
-              },
-            }),
-          ]);
-        }
-
-        if (eventType === 'm.room.member') {
-          return Promise.resolve([
-            mockRoomMember({
-              state_key: '@neoboard-bot:example.com',
-              content: {
-                membership,
-              },
-            }),
-          ]);
-        }
-
-        return Promise.resolve([]);
+      mockReceiveStateEvents(standaloneClient, {
+        joinRule: 'knock',
+        botMembership: membership,
       });
 
       render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
       expect(
         await screen.findByRole('combobox', { name: 'Access type' }),
-      ).toHaveTextContent('Anyone');
+      ).toHaveTextContent('Custom');
 
       await userEvent.click(
         screen.getByRole('combobox', { name: 'Access type' }),
@@ -458,48 +418,18 @@ describe('<AccessSelect/>', () => {
         },
         roomId,
       );
-      expect(standaloneClient.kick).not.toHaveBeenCalledWith(
-        roomId,
-        '@neoboard-bot:example.com',
-      );
+      expect(standaloneClient.kick).not.toHaveBeenCalledWith(roomId, botUserId);
     },
   );
 
-  it('should change access to private and not kick bot if not in the room', async () => {
-    standaloneClient.receiveStateEvents.mockImplementation((eventType) => {
-      if (eventType === 'm.room.join_rules') {
-        return Promise.resolve([
-          mockRoomJoinRules({
-            content: { join_rule: 'knock' },
-          }),
-        ]);
-      }
-
-      if (eventType === 'm.room.create') {
-        return Promise.resolve([mockRoomVersion12CreateEvent()]);
-      }
-
-      if (eventType === 'm.room.power_levels') {
-        return Promise.resolve([
-          mockPowerLevelsEvent({
-            content: {
-              users: {
-                '@alice:example.com': 50,
-              },
-              users_default: 0,
-            },
-          }),
-        ]);
-      }
-
-      return Promise.resolve([]);
-    });
+  it('should change access from custom to private and not kick bot if bot has no membership', async () => {
+    mockReceiveStateEvents(standaloneClient, { joinRule: 'knock' });
 
     render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
 
     expect(
       await screen.findByRole('combobox', { name: 'Access type' }),
-    ).toHaveTextContent('Anyone');
+    ).toHaveTextContent('Custom');
 
     await userEvent.click(
       screen.getByRole('combobox', { name: 'Access type' }),
@@ -516,4 +446,70 @@ describe('<AccessSelect/>', () => {
     );
     expect(standaloneClient.kick).not.toHaveBeenCalled();
   });
+
+  it('should change access from custom to anyone and invite bot if bot has no membership', async () => {
+    mockReceiveStateEvents(standaloneClient, { joinRule: 'knock' });
+
+    render(<AccessSelect roomId={roomId} />, { wrapper: Wrapper });
+
+    expect(
+      await screen.findByRole('combobox', { name: 'Access type' }),
+    ).toHaveTextContent('Custom');
+
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Access type' }),
+    );
+    await userEvent.click(screen.getByRole('option', { name: 'Anyone' }));
+
+    expect(standaloneClient.invite).toHaveBeenCalledWith(roomId, botUserId);
+    expect(standaloneClient.sendStateEvent).not.toHaveBeenCalled();
+  });
 });
+
+function mockReceiveStateEvents(
+  standaloneClient: MockedStandaloneClient,
+  {
+    joinRule,
+    botMembership,
+  }: { joinRule?: JoinRule; botMembership?: MembershipState } = {},
+): void {
+  standaloneClient.receiveStateEvents.mockImplementation((eventType) => {
+    if (eventType === 'm.room.join_rules') {
+      return Promise.resolve([
+        joinRule
+          ? mockRoomJoinRules({ content: { join_rule: joinRule } })
+          : mockRoomJoinRules(),
+      ]);
+    }
+
+    if (eventType === 'm.room.create') {
+      return Promise.resolve([mockRoomVersion12CreateEvent()]);
+    }
+
+    if (eventType === 'm.room.power_levels') {
+      return Promise.resolve([
+        mockPowerLevelsEvent({
+          content: {
+            users: {
+              [userId]: 50,
+            },
+            users_default: 0,
+          },
+        }),
+      ]);
+    }
+
+    if (eventType === 'm.room.member' && botMembership) {
+      return Promise.resolve([
+        mockRoomMember({
+          state_key: botUserId,
+          content: {
+            membership: botMembership,
+          },
+        }),
+      ]);
+    }
+
+    return Promise.resolve([]);
+  });
+}
